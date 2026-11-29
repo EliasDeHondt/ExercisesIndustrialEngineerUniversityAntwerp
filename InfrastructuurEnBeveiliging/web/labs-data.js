@@ -6,7 +6,7 @@
 
 'use strict';
 
-// The guide of every lab, taken from Lab1.pdf to Lab6.pdf: goals, preparation, devices and the exercises with their questions.
+// The guide of every lab, taken from Lab1.pdf to Lab7.pdf: goals, preparation, devices and the exercises with their questions.
 // Text between `backticks` is shown as code. `live: false` hides the Monitor and Check tabs.
 
 const LABS = [
@@ -567,6 +567,115 @@ const LABS = [
                     'Which source IP does D see, and why is it not 10.1.1.10?',
                     'Is the image protected along the whole path? What does the tunnel protect, and what stays visible outside it?',
                     'How could you also protect the traffic after the tunnel? Could D still reconstruct the image if the server used HTTPS?'
+                ]
+            }
+        ]
+    },
+    {
+        n: 7,
+        title: 'Site-to-site VPN with IPsec',
+        short: 'IPsec VPN',
+        icon: 'network',
+        live: false,              // no monitor or checker: guide, PDF, test and notes only
+        summary: 'Connect two sites through a central router that does not know their networks, build an IKEv2/ESP tunnel between two OpenWrt gateways with strongSwan, analyze the negotiation and the ESP packets, and then open the firewall for exactly the traffic the VPN needs.',
+        goals: [
+            'Configure and verify a site-to-site IPsec VPN between two OpenWrt gateways.',
+            'Explain the roles of IKEv2, ESP, and Security Associations in IPsec.',
+            'Analyze IPsec tunnel establishment and encrypted traffic using packet captures.',
+            'Explain how encapsulation protects traffic between remote sites.',
+            'Configure firewall rules required for secure IPsec operation.',
+            'Troubleshoot an IPsec tunnel by distinguishing IKE (control plane) problems from ESP and forwarding (data plane) problems.'
+        ],
+        reading: [
+            'The test is about concepts: how two gateways set up a VPN with IKEv2, what the SAs are, what ESP in tunnel mode protects and what stays visible.',
+            'Video: VPNs: Site-to-Site vs. Remote Access (NordLayer). The difference between site-to-site and client-to-site.',
+            'NIST SP 800-77 Rev. 1, §2.4.1 up to Figure 2 (printed pp. 11-12): the two end hosts, the two gateways, and which part of the path the tunnel protects.',
+            'NIST §3 up to and including §3.2.2 (printed pp. 20-24): what IKE_SA_INIT exchanges, how the session keys are derived, how IKE_AUTH authenticates and creates the first CHILD SA. Then §3.3.1 (certificates) and §3.3.4 (pre-shared keys).',
+            'NIST printed p. 36 up to §4.2.2 (p. 46): ESP. Use Figure 7 to see what ESP protects in tunnel mode and what stays visible for routing.',
+            'NIST §5.2 (printed pp. 52-53): how an outgoing packet triggers IKEv2, how the sending gateway protects it with ESP and how the receiving gateway recovers and forwards it.'
+        ],
+        devices: [
+            ['Sites', 'Site A: router A LAN `10.1.1.1`, hosts `10.1.1.10` and `10.1.1.11`. Site B: router B LAN `10.1.2.1`, hosts `10.1.2.10` and `10.1.2.11`. All /24, hosts use their router as gateway.'],
+            ['WAN', 'Router A WAN `10.1.14.211` (gateway `10.1.14.213`), central router `10.1.14.213` and `10.1.15.213`, router B WAN `10.1.15.214` (gateway `10.1.15.213`). The central router has no routes to the LANs and its firewall is off.'],
+            ['Mirroring', 'Switches `10.1.14.212` and `10.1.15.215` are Layer 2 only and mirror the WAN link to a monitoring laptop with Wireshark (see Lab 4).'],
+            ['strongSwan', '`opkg install strongswan-default strongswan-mod-gcm strongswan-mod-kdf kmod-crypto-gcm kmod-crypto-seqiv tcpdump ip-full` on both gateways. Config in `/etc/swanctl/conf.d/site-to-site.conf`, then `swanctl --load-all`.'],
+            ['Crypto', 'IKEv2, PSK, `aes128gcm16-prfsha256-modp2048` for the IKE SA, ESP `aes128gcm16` in tunnel mode, CHILD SA `site-networks` for `10.1.1.0/24` <> `10.1.2.0/24`, `start_action = trap`.'],
+            ['Show', '`swanctl --list-conns`, `swanctl --list-sas`, `logread -f -e charon`, `ip xfrm policy`, `tcpdump -ni wan \'udp port 500 or udp port 4500 or proto 50\'`. Wireshark filters: `udp.port == 500`, `isakmp`, `esp`.']
+        ],
+        exercises: [
+            {
+                id: 'ex1', title: 'Exercise 1: Building the routed network',
+                intro: 'Before any IPsec: the two gateways must reach each other by plain IP routing through a central router that stands for the internet. That router only knows the two WAN networks, not the LANs behind the gateways.',
+                steps: [
+                    'Install the packages on both gateways while they still have internet on the WAN port.',
+                    'Configure the WAN interfaces: router A `10.1.14.211/24`, central `10.1.14.213/24` and `10.1.15.213/24`, router B `10.1.15.214/24`. Gateways get a default route to the central router; the central router gets none.',
+                    'Configure the LANs (`10.1.1.0/24` and `10.1.2.0/24`), the hosts and the two monitoring switches with port mirroring.',
+                    'Disable the firewall on both gateways and on the central router, which also disables masquerading (NAT). Do not configure IPsec yet.',
+                    'Test who can reach whom with ping: host to own router (LAN and WAN), to the central router and to the other site; router to router and router to the other site.'
+                ],
+                questions: [
+                    'How many IP networks are between the two gateways? Are Site A and Site B in the same subnet? Why is a router needed between them?',
+                    'Can a host at Site A ping a host at Site B without a VPN, with the routers as plain routers?',
+                    'What would happen if masquerading stayed enabled?',
+                    'Who can reach whom, and why: own router, WAN address of the own router, the other host, the central router, the other routers, a host at the other site?',
+                    'Why should the central router not know the networks of the sites?'
+                ]
+            },
+            {
+                id: 'ex2', title: 'Exercise 2: Deploying an IPsec tunnel',
+                intro: 'strongSwan negotiates IKEv2 between the gateways (IKE endpoints 10.1.14.211 and 10.1.15.214) and the kernel protects the traffic between the traffic selectors 10.1.1.0/24 and 10.1.2.0/24 with ESP in tunnel mode.',
+                steps: [
+                    'Check that `/etc/swanctl/swanctl.conf` includes `conf.d/*.conf`, then create `/etc/swanctl/conf.d/site-to-site.conf` on router A and fill in the x values: version, local and remote addresses, PSK auth and ids, local and remote traffic selectors, and the secret.',
+                    'Create the mirrored file on router B (local and remote swapped).',
+                    '`/etc/init.d/swanctl enable`, `/etc/init.d/swanctl restart`, `swanctl --load-all`, `swanctl --list-conns` on both gateways.',
+                    'Start `logread -f` on both gateways and Wireshark on the monitoring laptop, then ping from a Site A host to a Site B host. The first ping may time out.',
+                    'Analyze the log and the capture: `udp.port == 500`, then `esp`.'
+                ],
+                questions: [
+                    'What is the difference between the IKE endpoint addresses and the traffic selectors? Which addresses does the central router see for a packet 10.1.1.10 to 10.1.2.10?',
+                    'Which SA protects the IKEv2 management traffic, and which one the traffic between the hosts?',
+                    'Why must both sides have the same settings? Why is integrity needed next to encryption?',
+                    'Why is Diffie-Hellman still needed when the gateways share a PSK, and what does it add compared to a static key?',
+                    'What do local_addrs/remote_addrs, local_ts/remote_ts, version and mode = tunnel describe?',
+                    'Is there already an active VPN after loading the configuration?',
+                    'Which gateway initiates? Which log lines are the IKE_SA_INIT request and response, which proposal was selected, which line confirms the peer authentication, which integrity algorithm is used?',
+                    'IKE in Wireshark: source and destination, number of packets, why an attacker sees it, which messages are cleartext and which encrypted, can the DH values give the keys?',
+                    'After the handshake: which protocol, still ICMP on the WAN link, which IP addresses stay visible?'
+                ]
+            },
+            {
+                id: 'ex3', title: 'Exercise 3: Configure the firewall',
+                intro: 'Turn the firewall back on and allow exactly what the VPN needs: IKEv2 and ESP from the other gateway on INPUT, and only the traffic between the two protected networks on FORWARD. Masquerading stays off.',
+                steps: [
+                    'Check the tunnel works, terminate it (`swanctl --terminate --ike site-to-site`), enable and start the firewall on both gateways.',
+                    'Disable masquerading on the wan zone, remove the lan to wan forwarding and disable old rules like Allow-ISAKMP and Allow-IPSec-ESP.',
+                    'Try `swanctl --initiate --child site-networks` while the responder runs `tcpdump -ni wan \'udp port 500 or udp port 4500 or proto 50\'`.',
+                    'Add an input rule: from wan, source the remote gateway, UDP 500, ACCEPT. Try again and check `swanctl --list-sas`.',
+                    'Add an input rule: from wan, source the remote gateway, protocol ESP, ACCEPT.',
+                    'Add two forward rules per gateway, one per direction, only between 10.1.1.0/24 and 10.1.2.0/24 (protocol all). Site B mirrors Site A.',
+                    'Restart the firewall, tear down the tunnel, capture and ping again. Show the relevant nft chains on Site B with their counters.'
+                ],
+                questions: [
+                    'INPUT or FORWARD for IKEv2, and why? How is ESP identified without ports? Is UDP 500 alone enough? Does the central router need rules for the LAN traffic?',
+                    'With the firewall on and no rules: does the IKE packet reach the WAN interface, is the IKE SA established, where does the firewall intervene?',
+                    'With only IKE allowed: is the IKE SA established, can a CHILD SA be negotiated, what is the difference between allowing IKE and allowing the user traffic?',
+                    'Why has the ESP rule no destination port?',
+                    'How many forward rules does each gateway need? Why both an ESP INPUT and a FORWARD rule? Why no arbitrary WAN to LAN forwarding? Why does the central router still need no routes?',
+                    'Which nft chain holds the IKE and ESP rules, which the WAN to LAN rule, and what do the counters show?'
+                ]
+            },
+            {
+                id: 'bonus', title: 'Bonus: Verify the IPsec tunnel using the photo server',
+                intro: 'Repeat the photo download of Lab 6 through the IPsec tunnel and compare the WAN capture with what you saw with WireGuard.',
+                steps: [
+                    'Run the photo server of Lab 6 (`python3 -m http.server 8000` with secret-photo.jpg) on a Site B host.',
+                    'Start Wireshark on the WAN monitoring laptop and make sure no tunnel is active (`swanctl --list-sas`, `swanctl --terminate --ike site-to-site`).',
+                    'From a Site A host: `curl http://10.1.2.10:8000/secret-photo.jpg --output secret-photo.jpg`. The download triggers IKEv2.'
+                ],
+                questions: [
+                    'Do you see HTTP packets on the WAN link? Can you find GET /secret-photo.jpg? Why (not)?',
+                    'Can the image be reconstructed from the WAN capture?',
+                    'Which differences between WireGuard and IPsec are visible during tunnel setup and packet transport?'
                 ]
             }
         ]

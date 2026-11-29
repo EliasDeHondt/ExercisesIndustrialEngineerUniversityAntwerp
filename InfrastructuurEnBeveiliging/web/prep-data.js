@@ -7,7 +7,7 @@
 'use strict';
 
 // Preparation material per lab: a knowledge base to read and a multiple-choice test (like the Blackboard test at the start of a lab).
-// Labs 1 to 3 come from the old preparation.html, Labs 4 to 6 were added with the integration. The text is kept as written (Dutch notes, English questions of the real tests).
+// Labs 1 to 3 come from the old preparation.html, Labs 4 to 7 were added with the integration. The text is kept as written (Dutch notes, English questions of the real tests).
 const PREP_LABS = [
   {
     n: 1,
@@ -608,6 +608,104 @@ const PREP_LABS = [
       { q: "Waarom gebruikt WireGuard UDP en geen TCP voor de outer packets?",
         o: ["Het inner verkeer (bijvoorbeeld TCP) regelt zelf betrouwbaarheid; TCP in TCP zou dubbele hertransmissies en vertraging geven", "Omdat UDP versleuteld is en TCP niet", "Omdat TCP niet door een router kan", "Omdat UDP de IP-adressen verbergt"],
         a: 0, e: "Een VPN op Layer 3 transporteert gewoon IP-pakketten, verlies wordt hoger opgevangen. UDP is daarvoor de eenvoudigste en snelste drager." }
+    ]
+  },
+  {
+    n: 7,
+    title: "Site-to-Site VPN with IPsec",
+    note: "",
+    kb: `
+<h3>Waar gaat dit labo over</h3>
+<p>In Lab 6 verbond je één client met een netwerk via WireGuard. Nu verbind je twee volledige netwerken: een site-to-site VPN met IPsec. Site A (10.1.1.0/24) en Site B (10.1.2.0/24) hebben elk een OpenWrt-router als VPN-gateway. Daartussen staat een centrale router die het internet voorstelt: hij kent enkel de WAN-adressen van de gateways (10.1.14.211 en 10.1.15.214) en heeft geen routes naar de LAN's. De hosts draaien zelf geen VPN-software, de gateways versleutelen en ontcijferen alles. Je bouwt eerst het gerouteerde netwerk zonder NAT, daarna de tunnel met strongSwan (IKEv2, PSK, AES-128-GCM, ESP in tunnelmodus), en tenslotte zet je de firewall terug aan en laat je enkel toe wat de VPN nodig heeft. Als je een oefening afrondt, verwittig je de lector.</p>
+
+<h3>Bron voor de voorbereiding</h3>
+<p>In Lab7.pdf, sectie 1 Preparation op pagina 3: de video VPNs: Site-to-Site vs. Remote Access van NordLayer, en uit de NIST Guide to IPsec VPNs (SP 800-77 Rev. 1): §2.4.1 tot en met Figure 2 (de architectuur van site-to-site), §3 tot en met §3.2.2 (de IKEv2-handshake), §3.3.1 en §3.3.4 (certificaten tegenover pre-shared keys), van gedrukte pagina 36 tot en met §4.2.2 (ESP, Figure 7) en het genummerde voorbeeld in §5.2. Na het lezen moet je kunnen uitleggen hoe een uitgaand pakket IKEv2 start, hoe de zendende gateway het met ESP beschermt, en hoe de ontvangende gateway het origineel terugwint en doorstuurt.</p>
+
+<h3>A. Site-to-site tegenover client-to-site</h3>
+<p>Bij een client-to-site (remote access) VPN draait één toestel VPN-software en bouwt het een tunnel naar een gateway. Bij een site-to-site VPN staat aan beide kanten een gateway aan de rand van een netwerk. De hosts sturen hun pakketten gewoon naar hun default gateway, en die beslist of het pakket door de tunnel moet. Voor de hosts lijkt het alsof de twee netwerken rechtstreeks verbonden zijn. Het pad tussen de gateways loopt over een netwerk dat geen van beide sites controleert, en enkel dat stuk wordt door de tunnel beschermd. Binnen elke site gaat het verkeer onversleuteld.</p>
+<p>Een VPN vervangt de routing niet: de gateways moeten elkaar eerst gewoon via IP kunnen bereiken op hun WAN-adressen. De netwerken achter de gateways hoeft het tussenliggende netwerk niet te kennen. Daarom staat NAT (masquerading) op de WAN-poort uit: de gateways moeten routeren, zodat de pakketten hun echte bron- en bestemmingsadres houden.</p>
+
+<h3>B. De onderdelen van IPsec</h3>
+<p>IPsec is een suite die IP-verkeer beschermt, en splitst de VPN in twee delen. Het control plane is IKEv2 (Internet Key Exchange): de gateways authenticeren elkaar, spreken algoritmen af en leiden verse sleutels af. Het data plane is ESP (Encapsulating Security Payload): die versleutelt en authenticeert de pakketten zelf. Het resultaat van IKE wordt bewaard in Security Associations (SA's). De IKE SA beschermt de communicatie tussen de gateways zelf (de IKE-berichten). Een CHILD SA beschrijft hoe het gebruikersverkeer beschermd wordt: algoritme, sleutels en de SPI (Security Parameter Index) die een SA identificeert. Een CHILD SA bestaat in de kernel uit twee SA's, één per richting.</p>
+<p>Welke pakketten beschermd worden, bepalen de traffic selectors: de bron- en bestemmingsnetwerken (hier 10.1.1.0/24 en 10.1.2.0/24). Die zijn iets anders dan de IKE-endpoints, de adressen van de gateways zelf waartussen IKE en ESP lopen. Beide kanten moeten gespiegelde traffic selectors hebben.</p>
+
+<h3>C. IKEv2: twee exchanges, vier berichten</h3>
+<p>IKE gebruikt UDP 500. De eerste tunnel komt er in twee exchanges van telkens een request en een response. In IKE_SA_INIT stelt de initiator algoritmen voor (SA-payload), stuurt hij zijn Diffie-Hellman public value (KE) en een nonce; de responder kiest één voorstel en stuurt zijn eigen DH-waarde en nonce. Dit bericht is in klare tekst, want er zijn nog geen sleutels. Uit het DH-geheim en de nonces leiden beide kanten met de PRF de sleutels af (SKEYSEED en daaruit de rest). De PSK speelt daarin geen rol. In IKE_AUTH, al versleuteld en geauthenticeerd met die sleutels, sturen beide hun identiteit (IDi, IDr) en een AUTH-waarde die bewijst dat ze de PSK of de private key van hun certificaat kennen, samen met de voorstellen en de traffic selectors voor de eerste CHILD SA. Na deze vier berichten bestaan de IKE SA en de eerste CHILD SA. Latere CHILD SA's en rekeys gaan via CREATE_CHILD_SA.</p>
+<p>IKEv2 is een onderhandeling: zijn de voorstellen, de PSK, de identiteiten of de traffic selectors niet compatibel, dan komt er geen tunnel. Een meeluisteraar ziet dat er een IKE-onderhandeling is (vaste poort, IKE_SA_INIT in klare tekst, met de voorgestelde algoritmen), maar kan uit de DH-waarden de sleutels niet berekenen.</p>
+
+<h3>D. Authenticatie: PSK of certificaten</h3>
+<p>Met een pre-shared key (PSK) kennen beide gateways vooraf hetzelfde geheim. Dat is eenvoudig, maar de sleutel moet veilig verdeeld worden, moet sterk zijn (een zwakke PSK kan offline geraden worden), en schaalt slecht met veel peers. Met certificaten heeft elke gateway een eigen sleutelpaar en een certificaat van een vertrouwde CA: schaalbaar en per peer in te trekken, maar je hebt een PKI nodig. In beide gevallen dient de authenticatie enkel om te bewijzen wie de andere kant is. De sessiesleutels komen uit Diffie-Hellman, wat forward secrecy geeft: wie later de PSK kent, kan eerder opgenomen verkeer niet ontcijferen.</p>
+
+<h3>E. ESP in tunnelmodus</h3>
+<p>ESP is een eigen protocol boven IP (IP-protocolnummer 50) en heeft geen poorten. In tunnelmodus wordt het volledige originele IP-pakket (header en data) versleuteld en in een nieuw pakket gestoken: nieuwe IP-header met de gateways als bron en bestemming, ESP-header (SPI en volgnummer), het versleutelde originele pakket, en een ICV (integriteitscontrole). Zichtbaar voor een router onderweg blijven enkel de outer IP-header, de SPI en het volgnummer, plus de grootte en timing. In transportmodus blijft de originele IP-header staan en wordt enkel de payload beschermd: dat is voor verkeer tussen twee hosts die zelf IPsec doen. Het volgnummer beschermt tegen replay, de ICV tegen wijzigingen. AES-GCM is een AEAD-algoritme: encryptie en integriteit in één bewerking, dus geen apart integrity-algoritme in het voorstel. Is er NAT tussen de gateways, dan wordt ESP in UDP 4500 gestoken (NAT-T).</p>
+
+<h3>F. Een pakket van begin tot eind (NIST §5.2)</h3>
+<p>Host 10.1.1.10 stuurt een pakket naar 10.1.2.10 en geeft het aan zijn gateway. Die ziet dat het pakket bij een IPsec-policy hoort. Is er nog geen SA, dan start de gateway IKEv2 met de andere gateway (in het labo met start_action = trap: het eerste pakket wordt tegengehouden, de eerste ping kan een time-out geven). Als de SA's er zijn, versleutelt de gateway het pakket met ESP en stuurt het als 10.1.14.211 naar 10.1.15.214. De centrale router routeert enkel op die outer header. De ontvangende gateway zoekt de SA op via de SPI, controleert de integriteit en het volgnummer, ontcijfert, controleert dat het inner packet binnen de traffic selectors valt, en routeert het originele pakket naar de host. Het antwoord gaat langs dezelfde weg terug met de SA van de andere richting.</p>
+
+<h3>G. Firewall</h3>
+<p>IKE (UDP 500) en ESP (protocol 50) hebben de gateway zelf als bestemming: ze moeten op INPUT van de WAN-zone toegelaten worden, enkel vanaf de andere gateway. Na het ontcijferen gaat het inner packet nog door FORWARD, dus daar is per richting een regel nodig die enkel verkeer tussen de twee beschermde netwerken toelaat. Enkel UDP 500 toelaten geeft wel een IKE SA en een CHILD SA, maar geen data. De centrale router heeft geen regels voor de LAN's nodig: hij ziet die adressen nooit.</p>
+`,
+    qs: [
+      { q: "Wat is het belangrijkste verschil tussen een site-to-site en een client-to-site VPN?",
+        o: ["Bij site-to-site zijn beide eindpunten gateways die volledige netwerken verbinden; de hosts draaien geen VPN-software", "Bij site-to-site draait elke host een VPN-client", "Site-to-site versleutelt enkel de headers", "Client-to-site gebruikt altijd IPsec, site-to-site altijd WireGuard"],
+        a: 0, e: "De gateways versleutelen en ontcijferen het verkeer transparant. Voor de hosts lijkt het alsof de twee netwerken rechtstreeks verbonden zijn." },
+      { q: "Welk deel van het pad tussen host 10.1.1.10 (Site A) en host 10.1.2.10 (Site B) wordt door een site-to-site tunnel beschermd?",
+        o: ["Enkel het stuk tussen de twee gateways, over het onvertrouwde netwerk", "Het volledige pad van host tot host", "Enkel het stuk binnen elke site", "Enkel het stuk tussen de centrale router en Site B"],
+        a: 0, e: "Binnen elke site gaat het verkeer onversleuteld tussen de host en zijn gateway. De tunnel loopt van gateway tot gateway." },
+      { q: "Waarom moeten de gateways elkaar al via gewone IP-routing bereiken voor je IPsec configureert?",
+        o: ["IKEv2 en ESP worden gewoon tussen de WAN-adressen van de gateways gerouteerd; een VPN vervangt de routing niet", "Omdat IPsec zelf routes naar de LAN's verspreidt", "Omdat de centrale router de traffic selectors moet kennen", "Dat is niet nodig, de tunnel maakt de verbinding zelf"],
+        a: 0, e: "De tunnel is pakketten tussen 10.1.14.211 en 10.1.15.214. Als die adressen elkaar niet bereiken, kan er ook geen IKE-onderhandeling plaatsvinden." },
+      { q: "Wat is het verschil tussen de IKE-endpoints en de traffic selectors?",
+        o: ["IKE-endpoints zijn de adressen van de gateways (outer header), traffic selectors zijn de netwerken waarvan het verkeer beschermd wordt (inner header)", "Ze zijn hetzelfde", "Traffic selectors zijn de poorten van IKE", "IKE-endpoints zijn de adressen van de hosts"],
+        a: 0, e: "Hier: endpoints 10.1.14.211 en 10.1.15.214, traffic selectors 10.1.1.0/24 en 10.1.2.0/24." },
+      { q: "Wat beschermt de IKE SA en wat de CHILD SA?",
+        o: ["De IKE SA beschermt de IKE-berichten tussen de gateways, de CHILD SA het gebruikersverkeer met ESP", "De IKE SA beschermt het gebruikersverkeer, de CHILD SA de IKE-berichten", "Beide beschermen enkel UDP 500", "De CHILD SA is enkel nodig bij certificaten"],
+        a: 0, e: "De IKE SA dient voor authenticatie, onderhandeling en het beheer van verdere SA's. Een CHILD SA bevat de parameters (sleutels, SPI) voor ESP." },
+      { q: "Welke informatie wordt uitgewisseld in IKE_SA_INIT?",
+        o: ["Cryptografische voorstellen, de Diffie-Hellman public values en nonces, in klare tekst", "De identiteiten en de AUTH-waarde, versleuteld", "De PSK in klare tekst", "Het eerste ESP-pakket"],
+        a: 0, e: "Er zijn nog geen sleutels, dus IKE_SA_INIT is onversleuteld. Uit de DH-uitwisseling en de nonces leiden beide kanten daarna de sleutels af." },
+      { q: "Wat gebeurt er in de IKE_AUTH-exchange?",
+        o: ["Versleuteld bewijzen beide gateways hun identiteit (PSK of certificaat) en onderhandelen ze de eerste CHILD SA met de traffic selectors", "De DH-waarden worden uitgewisseld", "De gateways sturen hun eerste ESP-pakketten", "De PSK wordt in klare tekst gecontroleerd"],
+        a: 0, e: "IKE_AUTH is al beschermd met de sleutels uit IKE_SA_INIT. Na deze exchange bestaan de IKE SA en de eerste CHILD SA." },
+      { q: "Uit hoeveel berichten bestaat de eerste IKEv2-onderhandeling normaal, tot de eerste CHILD SA er is?",
+        o: ["Vier: IKE_SA_INIT request en response, IKE_AUTH request en response", "Twee", "Zes, zoals bij IKEv1 main mode", "Eén per pakket"],
+        a: 0, e: "Twee exchanges van request en response. Meer pakketten zie je enkel bij hertransmissies, cookies of een verkeerde DH-groep." },
+      { q: "De gateways delen een PSK. Waarom is Diffie-Hellman dan nog nodig?",
+        o: ["De PSK dient enkel voor authenticatie; DH levert verse sessiesleutels die nooit over het netwerk gaan (forward secrecy)", "DH versleutelt de PSK", "Zonder DH kan IKE geen UDP gebruiken", "Het is niet nodig, de PSK wordt de encryptiesleutel"],
+        a: 0, e: "In IKEv2 hangen de sessiesleutels af van het DH-geheim en de nonces. Wie later de PSK kent, kan eerder opgenomen verkeer niet ontcijferen." },
+      { q: "Een aanvaller neemt IKE_SA_INIT op en ziet beide DH public values. Kan hij de sessiesleutels berekenen?",
+        o: ["Nee, daarvoor moet hij een geheime exponent vinden: het discrete-logaritmeprobleem", "Ja, de sleutel is het product van beide waarden", "Ja, als hij ook de nonces ziet", "Enkel bij AES-128"],
+        a: 0, e: "De geheime DH-waarden verlaten de gateways nooit. Uit de publieke waarden het gedeelde geheim berekenen is praktisch onmogelijk." },
+      { q: "Wat is een nadeel van pre-shared keys tegenover certificaten?",
+        o: ["De sleutel moet veilig verdeeld worden, een zwakke PSK kan geraden worden en het schaalt slecht naar veel peers", "Een PSK kan geen AES gebruiken", "Een PSK werkt niet met IKEv2", "Met een PSK is er geen Diffie-Hellman"],
+        a: 0, e: "Certificaten geven elke gateway een eigen sleutelpaar en kunnen per peer ingetrokken worden, maar vragen een PKI (CA)." },
+      { q: "Wat doet ESP in tunnelmodus met het originele pakket 10.1.1.10 naar 10.1.2.10?",
+        o: ["Het volledige originele IP-pakket wordt versleuteld en in een nieuw pakket gestoken met de gateways als bron en bestemming", "Enkel de payload wordt versleuteld, de originele IP-header blijft staan", "Enkel de IP-header wordt versleuteld", "Het pakket wordt in UDP 500 gestoken"],
+        a: 0, e: "Daardoor zijn de adressen van de hosts verborgen en moet het netwerk ertussen enkel de gateways kunnen routeren. Transportmodus laat de originele header staan." },
+      { q: "Welke adressen ziet de centrale router in een ESP-pakket van host 10.1.1.10 naar host 10.1.2.10?",
+        o: ["Enkel 10.1.14.211 naar 10.1.15.214, de gateways", "10.1.1.10 naar 10.1.2.10", "10.1.1.10 naar 10.1.15.214", "Geen, ESP heeft geen IP-header"],
+        a: 0, e: "De inner header met de hostadressen zit versleuteld in de ESP-payload. Daarom heeft de centrale router geen routes naar de LAN's nodig." },
+      { q: "Wat blijft er zichtbaar voor een meeluisteraar in een ESP-pakket in tunnelmodus?",
+        o: ["De outer IP-header, de SPI en het volgnummer, plus grootte en timing", "De TCP-poorten van de applicatie", "De inner IP-adressen", "Niets, ook de outer header is versleuteld"],
+        a: 0, e: "De outer header moet leesbaar zijn om te kunnen routeren. De SPI zegt de ontvanger welke SA hij moet gebruiken." },
+      { q: "Hoe herkent een firewall ESP, als ESP geen poorten heeft?",
+        o: ["Aan het protocolveld in de IP-header: waarde 50", "Aan UDP-poort 500", "Aan TCP-poort 50", "Aan het MAC-adres van de gateway"],
+        a: 0, e: "TCP is 6, UDP 17, ESP 50, AH 51. Een firewallregel voor ESP heeft dus geen bestemmingspoort. Enkel bij NAT-T zit ESP in UDP 4500." },
+      { q: "Waarom gebruikt het labo AES-GCM zonder apart integriteitsalgoritme?",
+        o: ["AES-GCM is AEAD: het levert encryptie en integriteit in één bewerking", "Integriteit is bij IPsec niet nodig", "De PRF zorgt voor de integriteit van de pakketten", "ESP kan geen integriteit bieden"],
+        a: 0, e: "De ICV van GCM detecteert elke wijziging. Integriteit is nodig omdat een aanvaller anders versleutelde pakketten kan aanpassen of injecteren." },
+      { q: "Waarom moeten beide gateways dezelfde (compatibele) IPsec-instellingen hebben?",
+        o: ["IKEv2 onderhandelt: zonder overeenkomende voorstellen, PSK, identiteiten en gespiegelde traffic selectors komt er geen SA", "Omdat de centrale router de instellingen controleert", "Omdat ESP anders in UDP gaat", "Dat hoeft niet, de initiator legt alles op"],
+        a: 0, e: "Typische fouten: NO_PROPOSAL_CHOSEN (algoritmen), AUTHENTICATION_FAILED (PSK of ID) en TS_UNACCEPTABLE (traffic selectors)." },
+      { q: "Wat gebeurt er volgens NIST §5.2 als de gateway een uitgaand pakket krijgt dat bij een IPsec-policy hoort, maar er nog geen SA is?",
+        o: ["De gateway start een IKEv2-onderhandeling met de andere gateway en beschermt het verkeer daarna met ESP", "Het pakket wordt onversleuteld verstuurd", "Het pakket wordt naar de centrale router gestuurd die de SA maakt", "De host moet zelf IKE starten"],
+        a: 0, e: "Het eerste pakket start de onderhandeling. Daarom kan de eerste ping een time-out geven, de volgende lukken." },
+      { q: "Wat doet de ontvangende gateway met een binnenkomend ESP-pakket?",
+        o: ["SA opzoeken via de SPI, integriteit en volgnummer controleren, ontcijferen, de traffic selectors controleren en het originele pakket naar de host routeren", "Het pakket ongewijzigd naar de host sturen", "Het pakket terugsturen naar de centrale router", "Enkel de outer header verwijderen zonder te ontcijferen"],
+        a: 0, e: "Pas na het ontcijferen kent de gateway de echte bestemming (10.1.2.10) en kan hij het pakket in zijn LAN afleveren." },
+      { q: "De firewall van de responder laat enkel UDP 500 vanaf de andere gateway toe. Wat is het resultaat?",
+        o: ["De IKE SA en de CHILD SA komen tot stand, maar er gaat geen data door: ESP wordt geweigerd", "Er komt helemaal geen IKE SA", "Alles werkt, ESP zit in UDP 500", "Enkel de CHILD SA komt tot stand"],
+        a: 0, e: "IKE is het control plane, ESP het data plane. Je hebt ook een INPUT-regel voor ESP nodig, en FORWARD-regels voor het ontcijferde verkeer tussen de LAN's." }
     ]
   }
 ];

@@ -10,7 +10,7 @@
 // (Guide, Prepare, Monitor, Check, Notes).
 
 const TABS = [['guide', 'Guide'], ['pdf', 'PDF'], ['prepare', 'Prepare'], ['monitor', 'Monitor'], ['check', 'Check'], ['notes', 'Notes']];
-// A lab with `live: false` (Lab 6) has no live view: no Monitor and no Check tab.
+// A lab with `live: false` (Labs 6 and 7) has no live view: no Monitor and no Check tab.
 const tabsOf = lab => lab.live === false ? TABS.filter(([k]) => k !== 'monitor' && k !== 'check') : TABS;
 const TEST_MINUTES = 15;
 const TEST_QUESTIONS = 10;      // a test draws at most this many random questions from the pool of the lab
@@ -32,6 +32,7 @@ const ICONS = {
     route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/></svg>',
     tree: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 7v4M5 16v-3h14v3"/></svg>',
     shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>',
+    network: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="9" width="6" height="6" rx="1"/><rect x="16" y="9" width="6" height="6" rx="1"/><path d="M8 12h8"/><path d="M11 9.5 12 8l1 1.5M11 14.5l1 1.5 1-1.5"/></svg>',
     lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
     layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-7h6v7"/></svg>'
@@ -134,7 +135,7 @@ function showHome() {
                 </article>`;
             }).join('')}
         </div>
-        <p class="stp-muted">Labs 7 and 8 follow when their guides are available.</p>`;
+        <p class="stp-muted">Lab 8 follows when its guide is available.</p>`;
     window.scrollTo(0, 0);
 }
 
