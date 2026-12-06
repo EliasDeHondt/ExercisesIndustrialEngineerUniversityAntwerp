@@ -1032,8 +1032,8 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, ok ? 200 : 404, { ok });
     }
 
-    // The lab notes (Lab1.md to Lab7.md) live one folder up.
-    const note = url.pathname.match(/^\/notes\/(Lab[1-7])\.md$/);
+    // The lab notes (Lab1.md to Lab8.md) live one folder up.
+    const note = url.pathname.match(/^\/notes\/(Lab[1-8])\.md$/);
     if (note) {
         return fs.readFile(path.join(ROOT, '..', note[1] + '.md'), (err, data) => {
             if (err) { res.writeHead(404); return res.end('Not found'); }
@@ -1042,8 +1042,8 @@ const server = http.createServer(async (req, res) => {
         });
     }
 
-    // The lab guides (Lab1.pdf to Lab7.pdf), shown inline in the PDF tab.
-    const pdf = url.pathname.match(/^\/pdf\/(Lab[1-7])\.pdf$/);
+    // The lab guides (Lab1.pdf to Lab8.pdf), shown inline in the PDF tab.
+    const pdf = url.pathname.match(/^\/pdf\/(Lab[1-8])\.pdf$/);
     if (pdf) {
         return fs.readFile(path.join(ROOT, '..', pdf[1] + '.pdf'), (err, data) => {
             if (err) { res.writeHead(404); return res.end('Not found'); }

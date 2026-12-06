@@ -7,7 +7,7 @@
 'use strict';
 
 // Preparation material per lab: a knowledge base to read and a multiple-choice test (like the Blackboard test at the start of a lab).
-// Labs 1 to 3 come from the old preparation.html, Labs 4 to 7 were added with the integration. The text is kept as written (Dutch notes, English questions of the real tests).
+// Labs 1 to 3 come from the old preparation.html, Labs 4 to 8 were added with the integration. The text is kept as written (Dutch notes, English questions of the real tests).
 const PREP_LABS = [
   {
     n: 1,
@@ -706,6 +706,72 @@ const PREP_LABS = [
       { q: "De firewall van de responder laat enkel UDP 500 vanaf de andere gateway toe. Wat is het resultaat?",
         o: ["De IKE SA en de CHILD SA komen tot stand, maar er gaat geen data door: ESP wordt geweigerd", "Er komt helemaal geen IKE SA", "Alles werkt, ESP zit in UDP 500", "Enkel de CHILD SA komt tot stand"],
         a: 0, e: "IKE is het control plane, ESP het data plane. Je hebt ook een INPUT-regel voor ESP nodig, en FORWARD-regels voor het ontcijferde verkeer tussen de LAN's." }
+    ]
+  },
+  {
+    n: 8,
+    title: "Network security validation and testing",
+    note: "",
+    kb: `
+<h3>Waar gaat dit labo over</h3>
+<p>Je bouwt een bedrijfsnetwerk met drie segmenten op één OpenWrt-router: een vertrouwd LAN (10.n.1.0/24, host A en B), een DMZ (10.n.2.0/24, de publieke webserver 10.n.2.100 en host C) en een onvertrouwd WAN (het gedeelde 10.99.1.0/24, met host D als aanvaller). n is je groepsnummer. Je beveiligt de router zo dat enkel de webserver op TCP 80 van buiten bereikbaar is, bewijst dat met Nmap-scans, en test daarna de beveiliging van een andere groep met penetratietesttechnieken en een gecontroleerde DoS. Een VPN-bonus laat een beheerder het LAN bereiken zonder het bloot te stellen. Verwittig de lector als je een oefening afrondt.</p>
+
+<h3>Bron voor de voorbereiding</h3>
+<p>Lees "What is a DMZ network?" (Fortinet), de penetratietestfasen (PTES, GeeksforGeeks), de Nmap-documentatie (Port Scanning Basics, Host Discovery, Port Specification, Service and Version Detection) en "What is a DDoS attack?" (Cloudflare). Je moet kunnen uitleggen waarom een DMZ publieke diensten isoleert, wat open/closed/filtered betekent, wat -Pn doet, en welke soorten (D)DoS-aanvallen er zijn.</p>
+
+<h3>A. De DMZ</h3>
+<p>In de vorige labo's onderscheidde een firewall meestal enkel een vertrouwd LAN en een onvertrouwd WAN. Echte bedrijven moeten echter sommige diensten (website, mailserver, VPN-endpoint) naar buiten aanbieden terwijl hun interne werkstations en servers verborgen blijven. De oplossing is een DMZ (demilitarized zone): een apart netwerksegment, door de firewall geïsoleerd van zowel het LAN als het WAN, dat net die publieke diensten host. Kraakt een aanvaller een server in de DMZ, dan belet de firewall nog altijd dat hij van daaruit naar het interne LAN pivoteert. Dat is de kern: géén forwarding van DMZ naar LAN.</p>
+
+<h3>B. De policy en de firewallzones</h3>
+<p>De webserver is bereikbaar van overal (WAN en LAN) op enkel TCP 80. Host C hoeft van buiten niet bereikbaar te zijn, enkel vanuit het LAN voor beheer. Het interne LAN mag nooit bereikbaar zijn van buiten, op geen enkele poort of protocol. De interne hosts mogen wel de DMZ bereiken en het internet op. Je vertaalt dit naar zones: lan (vertrouwd), dmz (semi-vertrouwd, publiek bereikbaar maar geïsoleerd) en wan (onvertrouwd), met forwardings lan->wan, lan->dmz en dmz->wan, plus één accept-rule voor TCP 80 van wan naar de webserver. De router-admin (LuCI, SSH) staat niet op de WAN-input.</p>
+<p>Werk met default deny: blokkeer alles, laat dan enkel toe wat nodig is. Dat is veiliger dan "allow everything, then block": wat je vergeet staat dan dicht, niet open. Een vergeten "allow any/any" is de klassieke fout; bij default deny bestaat dat risico niet.</p>
+
+<h3>C. Validatie met Nmap</h3>
+<p>Een ping test enkel ICMP en zegt niets over welke TCP/UDP-poorten open staan: het is net de oppervlakkige controle die een vergeten "allow any/any" mist. Daarom is je netwerk pas veilig als het een Nmap-scan doorstaat. De optie -Pn zegt Nmap dat elk adres online is en toch gescand moet worden, ook als het niet op de discovery-probe (ping) antwoordt; firewalls blokkeren die probes vaak, en zonder -Pn zou Nmap de host als "down" melden en niet scannen. --top-ports 1000 scant de 1.000 meest voorkomende poorten in plaats van alle 65.535, want alles scannen op 256 adressen duurt uren. Geslaagd betekent: de router toont geen open poorten, de webserver enkel TCP 80 (als HTTP), host C en het hele LAN niets.</p>
+
+<h3>D. Poortstatus: open, closed, filtered</h3>
+<p>open: er luistert een dienst en de poort aanvaardt verbindingen (TCP: SYN krijgt SYN/ACK). closed: het adres leeft maar er luistert niets (TCP: een RST terug). filtered: Nmap krijgt geen bruikbaar antwoord, een firewall dropt of rejecteert de probe, zodat niet te zien is of er iets luistert. Een open poort bewijst niet dat de dienst kwetsbaar is: hij zegt enkel dat er iets luistert. Of er een zwakheid is, blijkt pas uit de vulnerability-analyse (software, versie, configuratie), bijvoorbeeld met versiedetectie -sV.</p>
+
+<h3>E. Penetratietesten (PTES)</h3>
+<p>Een penetratietest is geen willekeurige aanval maar een gestructureerd proces: reconnaissance (het doel en zijn netwerk verkennen), scanning (hosts, open poorten en diensten in kaart brengen), vulnerability analysis (bepalen of er zwakheden zijn), exploitation (die zwakheden gebruiken om binnen te geraken of de dienst te verstoren) en reporting (documenteren wat je vond, hoe je het uitbuitte en hoe het te voorkomen is). Alles blijft binnen de toegewezen scope: aanvallen buiten het labo zijn illegaal en tegen de policy.</p>
+
+<h3>F. (D)DoS-aanvallen</h3>
+<p>Een Denial-of-Service overspoelt een toestel met nutteloze requests tot het de echte niet meer kan bedienen. Drie families: volumetric (de bandbreedte verzadigen, bv. UDP-flood, amplificatie/reflectie), protocol/state-exhaustion (statetabellen uitputten, bv. een SYN-flood die half-open verbindingen opstapelt) en application-layer (de dienst zelf overbelasten, bv. een HTTP GET/POST-flood of Slowloris). In Wireshark herken je een SYN-flood aan massa's TCP-pakketten met enkel de SYN-flag en geen afgewerkte handshake. Verdediging: rate limiting en connection limits, SYN cookies (geen state tot de handshake af is), conntrack-limieten en het droppen van ongeldige/vervalste pakketten, en bij echte DDoS upstream scrubbing of een CDN. Een kleine router is kwetsbaarder dan een server; je kan een verzadigde link niet op het doeltoestel zelf oplossen. MHDDoS bundelt methodes uit alle drie de families.</p>
+
+<h3>G. VPN voor beheer op afstand</h3>
+<p>Een beheerder moet soms een interne host beheren van buiten, zonder het LAN bloot te stellen. Een client-to-site VPN (WireGuard uit Lab 6 of IPsec uit Lab 7) die op de router eindigt, lost dat op: enkel het LAN is door de tunnel bereikbaar. Dat spreekt de policy niet tegen, want het verkeer komt versleuteld en geauthenticeerd binnen; een willekeurige WAN-host zonder de sleutel bereikt het LAN nog altijd niet. De virtuele interface (wg0 of het IPsec-verkeer) hoort in een eigen vertrouwde zone met forwarding naar het LAN, niet in de wan-zone; enkel het VPN-poortje moet op de wan-input toegelaten worden.</p>
+`,
+    qs: [
+      { q: "Waarom gebruik je een DMZ in plaats van alles in het LAN te zetten?",
+        o: ["Een DMZ is een apart segment voor publieke diensten, geïsoleerd van LAN en WAN, zodat een gekraakte server niet naar het interne net kan pivoten", "Een DMZ versnelt de webserver", "Een DMZ vervangt de firewall", "Een DMZ geeft het LAN een publiek IP-adres"],
+        a: 0, e: "Publieke diensten horen in de DMZ. Kraakt een aanvaller die server, dan belet de firewall (geen dmz->lan forwarding) dat hij in het LAN geraakt." },
+      { q: "Waarom is het gevaarlijk dat host D, met de firewall uit, host A en B al kan bereiken?",
+        o: ["Een willekeurige aanvaller op het internet staat dan rechtstreeks tegen de interne werkstations: scannen, exploiteren, data stelen", "Het LAN wordt trager", "De webserver werkt dan niet meer", "Host D krijgt geen IP-adres"],
+        a: 0, e: "Interne hosts horen nooit rechtstreeks bereikbaar te zijn van buiten. Dat is net waartegen de firewall en de DMZ beschermen." },
+      { q: "Wat is volgens de company policy het enige dat van buiten (WAN) bereikbaar mag zijn?",
+        o: ["De webserver in de DMZ, enkel op TCP 80", "Host C op alle poorten", "Host A en B via SSH", "De router-admin (LuCI)"],
+        a: 0, e: "Host C enkel vanuit het LAN, het LAN nooit van buiten, en de router-admin niet op de WAN-input." },
+      { q: "Is het veiliger te starten van 'allow everything, then block' of van 'block everything, then allow what is needed'?",
+        o: ["Block everything, then allow (default deny): wat je vergeet staat dicht, niet open", "Allow everything, then block: dat is sneller te configureren", "Ze zijn even veilig", "Allow everything, want anders werkt niets"],
+        a: 0, e: "Default deny / whitelist. Een vergeten 'allow any/any' is de klassieke fout; bij default deny bestaat dat risico niet." },
+      { q: "Wat doet de Nmap-optie -Pn?",
+        o: ["Ze slaat de host-discovery over en scant elk adres, ook als het niet op een ping antwoordt", "Ze scant enkel UDP-poorten", "Ze versnelt de scan door minder poorten te testen", "Ze verbergt het bronadres van de scanner"],
+        a: 0, e: "Firewalls blokkeren discovery-probes vaak. Zonder -Pn zou Nmap de host als 'down' melden en niet scannen." },
+      { q: "Je netwerk slaagt voor Scan 4 (het LAN-bereik vanaf host D). Wat moet die scan tonen?",
+        o: ["Geen enkele open poort op geen enkel adres in 10.n.1.0/24", "Enkel TCP 80 op elk LAN-adres", "Alle poorten open, want het LAN is vertrouwd", "Enkel host C"],
+        a: 0, e: "Een aanvaller die je LAN scant mag niets leren. Alles is filtered: de firewall dropt al het WAN-verkeer naar het LAN." },
+      { q: "Wat is het verschil tussen een open, een closed en een filtered poort?",
+        o: ["open: een dienst luistert; closed: adres leeft maar niets luistert (RST); filtered: een firewall dropt/rejecteert de probe, status onbekend", "open: veilig; closed: kwetsbaar; filtered: offline", "Ze betekenen allemaal hetzelfde", "filtered betekent dat de poort open is"],
+        a: 0, e: "Een open poort bewijst niet dat de dienst kwetsbaar is; hij zegt enkel dat er iets luistert." },
+      { q: "In welke volgorde verloopt een penetratietest (PTES)?",
+        o: ["Reconnaissance, scanning, vulnerability analysis, exploitation, reporting", "Exploitation, reporting, scanning", "Meteen aanvallen, dan pas verkennen", "Reporting, reconnaissance, exploitation"],
+        a: 0, e: "Eerst de aanvalsoppervlakte in kaart brengen, pas daarna exploiteren, en altijd binnen de toegewezen scope." },
+      { q: "Je ziet in Wireshark massa's TCP-pakketten met enkel de SYN-flag naar poort 80 en geen afgewerkte handshake. Welke aanval is dit, en hoe verdedig je je?",
+        o: ["Een SYN-flood (state-exhaustion); verdedig met SYN cookies, rate/connection limits en conntrack-limieten", "Een HTTP-flood; verdedig met meer bandbreedte", "Een poortscan; verdedig met een sterker wachtwoord", "Normaal verkeer, geen aanval"],
+        a: 0, e: "Elke SYN laat het doel een half-open verbinding bijhouden tot de statetabel vol zit. SYN cookies houden geen state tot de handshake af is." },
+      { q: "Waarom spreekt een beheer-VPN naar de router de policy 'het LAN nooit bereikbaar van het WAN' niet tegen?",
+        o: ["Het VPN-verkeer komt versleuteld en geauthenticeerd binnen; een willekeurige WAN-host zonder de sleutel bereikt het LAN nog altijd niet", "Omdat de VPN het LAN een publiek adres geeft", "Omdat de policy enkel over ICMP gaat", "Dat doet het wel, een VPN is onveilig"],
+        a: 0, e: "De policy verbiedt rechtstreekse, ongeauthenticeerde toegang. De virtuele VPN-interface hoort in een vertrouwde zone, niet in de wan-zone." }
     ]
   }
 ];

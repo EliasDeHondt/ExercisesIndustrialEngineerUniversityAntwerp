@@ -10,7 +10,7 @@
 // (Guide, Prepare, Monitor, Check, Notes).
 
 const TABS = [['guide', 'Guide'], ['pdf', 'PDF'], ['prepare', 'Prepare'], ['monitor', 'Monitor'], ['check', 'Check'], ['notes', 'Notes']];
-// A lab with `live: false` (Labs 6 and 7) has no live view: no Monitor and no Check tab.
+// A lab with `live: false` (Labs 6, 7 and 8) has no live view: no Monitor and no Check tab.
 const tabsOf = lab => lab.live === false ? TABS.filter(([k]) => k !== 'monitor' && k !== 'check') : TABS;
 const TEST_MINUTES = 15;
 const TEST_QUESTIONS = 10;      // a test draws at most this many random questions from the pool of the lab
@@ -135,7 +135,7 @@ function showHome() {
                 </article>`;
             }).join('')}
         </div>
-        <p class="stp-muted">Lab 8 follows when its guide is available.</p>`;
+        <p class="stp-muted">All eight labs are available.</p>`;
     window.scrollTo(0, 0);
 }
 

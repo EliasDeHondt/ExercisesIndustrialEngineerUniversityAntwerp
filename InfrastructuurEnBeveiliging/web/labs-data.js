@@ -6,7 +6,7 @@
 
 'use strict';
 
-// The guide of every lab, taken from Lab1.pdf to Lab7.pdf: goals, preparation, devices and the exercises with their questions.
+// The guide of every lab, taken from Lab1.pdf to Lab8.pdf: goals, preparation, devices and the exercises with their questions.
 // Text between `backticks` is shown as code. `live: false` hides the Monitor and Check tabs.
 
 const LABS = [
@@ -676,6 +676,102 @@ const LABS = [
                     'Do you see HTTP packets on the WAN link? Can you find GET /secret-photo.jpg? Why (not)?',
                     'Can the image be reconstructed from the WAN capture?',
                     'Which differences between WireGuard and IPsec are visible during tunnel setup and packet transport?'
+                ]
+            }
+        ]
+    },
+    {
+        n: 8,
+        title: 'Network security validation and testing',
+        short: 'Security testing',
+        icon: 'shield',
+        live: false,              // no monitor or checker: guide, PDF, test and notes only
+        summary: 'Build a LAN/DMZ/WAN network on one OpenWrt router, secure it so only the web server is reachable from outside, prove it with Nmap scans, then act as an attacker against another group: reconnaissance, scanning, exploitation and a controlled denial-of-service. A VPN bonus lets a remote admin reach the LAN without exposing it.',
+        goals: [
+            'Design and secure a network using LAN, DMZ, and WAN segments.',
+            'Configure firewall policies to protect internal systems while exposing public services.',
+            'Validate network security using Nmap and connectivity testing.',
+            'Identify exposed hosts, services, and potential security weaknesses.',
+            'Perform basic penetration-testing and security-assessment activities in a controlled environment.',
+            'Explain the impact of denial-of-service attacks and possible mitigation techniques.'
+        ],
+        reading: [
+            'The test is about concepts: why a DMZ isolates public services, how Nmap reports port state, the penetration-testing phases, and the families of (D)DoS attacks and their mitigations.',
+            'Fortinet, "What is a DMZ network?": a separate segment that hosts the services reachable from outside, isolated from the trusted LAN.',
+            'GeeksforGeeks, "Penetration Testing Execution Standard (PTES)": the phases from reconnaissance to reporting.',
+            'Nmap docs: Port Scanning Basics, Host Discovery, Port Specification and Scan Order, Service and Version Detection. Know open vs. closed vs. filtered and what -Pn does.',
+            'Cloudflare, "What is a DDoS attack?": volumetric, protocol/state-exhaustion and application-layer attacks, and how they are mitigated.'
+        ],
+        devices: [
+            ['Segments', 'One OpenWrt router with three zones. LAN `10.n.1.0/24` (hosts A `10.n.1.10` and B `10.n.1.11`, gateway `10.n.1.1`). DMZ `10.n.2.0/24` (web server `10.n.2.100`, host C `10.n.2.101`, gateway `10.n.2.1`). n = your group number.'],
+            ['WAN', 'Shared untrusted `10.99.1.0/24`. Router WAN `10.99.1.2n`, WAN switch `10.99.1.1n`, host D `10.99.1.10n` (group 3: `10.99.1.23`, `10.99.1.13`, `10.99.1.103`). Unique per group on the shared segment.'],
+            ['Policy', 'Web server reachable from anywhere on TCP `80` only. Host C only from the LAN. The LAN never reachable from outside. A compromised DMZ must not reach the LAN (no dmz->lan forwarding).'],
+            ['Web server', 'Ubuntu desktop in the DMZ; install the `.zip` from Blackboard, it serves on TCP `80`.'],
+            ['Attacker', 'Host D on the WAN runs Nmap (`apt install nmap`) and, with the lab assistant, MHDDoS for a controlled DoS. Wireshark captures a sample of the flood.'],
+            ['Scans', 'From host D: `nmap -Pn -p- 10.99.1.2n` (router), `nmap -Pn -p- -sV 10.n.2.100` (web server), `nmap -Pn --top-ports 1000 10.n.2.0/24` (DMZ), `nmap -Pn --top-ports 1000 10.n.1.0/24` (LAN).']
+        ],
+        exercises: [
+            {
+                id: 'ex1', title: 'Exercise 1: Protect your network',
+                intro: 'Build a LAN, a DMZ and a WAN on one OpenWrt router. The web server in the DMZ must be public; the internal LAN must stay hidden; a compromised DMZ must not be able to pivot into the LAN.',
+                steps: [
+                    'Build the topology with the firewall disabled and install Nmap on host D while addressing the network.',
+                    'Address the router (LAN `10.n.1.1`, DMZ `10.n.2.1`, WAN `10.99.1.2n`), the hosts, host C and the web server; the DMZ is an extra interface on its own port.',
+                    'Install the web server `.zip` on the Ubuntu desktop (serves on TCP 80) and test it from the LAN.',
+                    'With the firewall still off, verify full connectivity between every pair of hosts, including host D reaching A and B (that is exactly the danger).',
+                    'Secure the network with default-deny zones: lan trusted, dmz semi-trusted, wan untrusted. Allow lan->wan, lan->dmz, dmz->wan, and only TCP 80 from wan to the web server. No wan->lan, no dmz->lan, no router admin on the WAN input.'
+                ],
+                questions: [
+                    'Why is it dangerous that host D can already reach hosts A and B before the firewall is configured?',
+                    'Which zone should each interface belong to?',
+                    'Which traffic needs to be forwarded between zones, and in which direction?',
+                    'Should a compromised web server be able to reach the internal LAN? What does that mean for your rules?',
+                    'Is it safer to start from "allow everything, then block", or "block everything, then allow what is needed"?'
+                ]
+            },
+            {
+                id: 'ex2', title: 'Exercise 2: Verify your network',
+                intro: 'A ping only tests ICMP. Prove the policy with Nmap from host D: the router shows no open ports, the web server shows only TCP 80, host C and the whole LAN show nothing. -Pn scans even hosts that do not answer the discovery probe.',
+                steps: [
+                    'From host D, run the four scans and keep the output: router WAN (all TCP ports), web server (all ports + -sV), the DMZ range and the LAN range (top 1000 ports).',
+                    'Confirm: scan 1 no open ports, scan 2 only TCP 80 as HTTP, scan 3 only 80 on 10.n.2.100 (host C hidden), scan 4 nothing in the LAN.',
+                    'When instructed, connect your WAN switch to another group and add routes on host D to their networks via their router WAN (10.99.1.2m).',
+                    'Scan the other group (router WAN, web server, LAN): only their web server should show TCP 80. Fix any reachable LAN.'
+                ],
+                questions: [
+                    'What are your findings when scanning a neighboring group?',
+                    'If the company later adds a second public service (a mail server) in the DMZ, what is the minimum change required to expose it safely?',
+                    'Which single misconfiguration, of everything you configured today, would have the worst security impact if made by mistake?'
+                ]
+            },
+            {
+                id: 'ex3', title: 'Exercise 3: Penetration Testing',
+                intro: 'Act as an attacker against another group, following the PTES phases: reconnaissance, scanning, vulnerability analysis, exploitation, reporting. Everything stays inside the assigned lab networks.',
+                steps: [
+                    'Predict which services should be visible and which hosts should stay hidden, then inspect the target router WAN address with Nmap.',
+                    'Record the port state (open, closed, filtered) and the evidence Nmap gives; choose further ports deliberately rather than scanning everything.',
+                    'Try to access the other groups\' web servers over HTTP; check whether you can reach their hosts or the router admin interface.',
+                    'With the lab assistant, set up a controlled DoS with MHDDoS and capture a sample of the traffic in Wireshark.'
+                ],
+                questions: [
+                    'Which hosts in Figure 1 should remain hidden, and which service should be visible on a correctly secured router?',
+                    'What is the difference between open, closed and filtered? Does an open port prove that the service is vulnerable?',
+                    'Can you access the web servers of other groups? Can you reach the hosts? Can you reach the OpenWrt router admin interface?',
+                    'Can you take down the web server? Can you take down the router?',
+                    'How does one of these attacks work (explain with the Wireshark capture), and how would a device defend itself?',
+                    'What types of (D)DoS attacks can you execute?'
+                ]
+            },
+            {
+                id: 'bonus', title: 'Bonus: Secure remote administration with a VPN',
+                intro: 'Reuse WireGuard (Lab 6) or IPsec (Lab 7) to build a client-to-site VPN from host D to the router, terminating on the router, so an admin can reach the LAN without ever exposing it directly to the WAN.',
+                steps: [
+                    'Build the tunnel from host D to the router. WireGuard: on host D set the router peer AllowedIPs = 10.n.1.0/24; on the router set host D\'s peer AllowedIPs = host D\'s tunnel IP/32. IPsec: traffic selectors local = 10.n.1.0/24 on the router, remote = host D\'s virtual IP/32, mirrored.',
+                    'Verify host D reaches host A over the VPN, while a second, un-tunneled WAN host still cannot reach host A directly.'
+                ],
+                questions: [
+                    'Why does this not contradict the Exercise 1 policy that the LAN must never be reachable from the WAN?',
+                    'Which firewall zone should the VPN virtual interface (wg0, or the IPsec-protected traffic) belong to once the tunnel is up, and why?'
                 ]
             }
         ]
