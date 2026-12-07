@@ -16,7 +16,6 @@ ok()   { printf "${C_OK}  ok${C_RESET} %b\n" "$*"; }
 warn() { printf "${C_WARN}  !!${C_RESET} %b\n" "$*"; }
 die()  { printf "${C_WARN}fout:${C_RESET} %b\n" "$*" >&2; exit 1; }
 
-# Everything the script changes is remembered here, so it can be undone on exit.
 SERVER_PID=""; NET_CHANGED=0; UFW_ADDED=0; WEBROOT_CREATED=0; NM_MANAGED=0
 ORIG_ADDRS=""; ORIG_ROUTES=""; RESTORED=0
 
