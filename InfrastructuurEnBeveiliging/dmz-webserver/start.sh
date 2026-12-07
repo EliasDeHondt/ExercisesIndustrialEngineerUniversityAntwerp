@@ -16,6 +16,50 @@ ok()   { printf "${C_OK}  ok${C_RESET} %b\n" "$*"; }
 warn() { printf "${C_WARN}  !!${C_RESET} %b\n" "$*"; }
 die()  { printf "${C_WARN}fout:${C_RESET} %b\n" "$*" >&2; exit 1; }
 
+# Everything the script changes is remembered here, so it can be undone on exit.
+SERVER_PID=""; NET_CHANGED=0; UFW_ADDED=0; WEBROOT_CREATED=0; NM_MANAGED=0
+ORIG_ADDRS=""; ORIG_ROUTES=""; RESTORED=0
+
+restore() {
+    [ "$RESTORED" -eq 1 ] && return
+    RESTORED=1
+    set +e
+    printf '\n'
+    say "Restoring the PC to how it was"
+    if [ -n "$SERVER_PID" ]; then
+        kill "$SERVER_PID" 2>/dev/null; wait "$SERVER_PID" 2>/dev/null
+        ok "web server stopped"
+    fi
+    if [ "$UFW_ADDED" -eq 1 ]; then
+        ufw delete allow "${PORT}/tcp" >/dev/null 2>&1 && ok "ufw rule for ${PORT}/tcp removed"
+    fi
+    if [ "$WEBROOT_CREATED" -eq 1 ]; then
+        rm -rf "$WEBROOT" && ok "removed ${WEBROOT}"
+    fi
+    if [ "$NET_CHANGED" -eq 1 ]; then
+        ip route del default via "$GW" dev "$IFACE" 2>/dev/null
+        ip addr flush dev "$IFACE"
+        for a in $ORIG_ADDRS; do ip addr add "$a" dev "$IFACE" 2>/dev/null; done
+        while IFS= read -r r; do
+            [ -n "$r" ] && ip route replace $r dev "$IFACE" 2>/dev/null
+        done <<< "$ORIG_ROUTES"
+        if [ "$NM_MANAGED" -eq 1 ]; then
+            nmcli device reapply "$IFACE" >/dev/null 2>&1 || nmcli device connect "$IFACE" >/dev/null 2>&1
+        fi
+        ok "network on ${IFACE} restored: ${ORIG_ADDRS:-no IPv4 address}"
+    fi
+}
+
+pause_close() {
+    [ -t 0 ] || return 0
+    printf "\n${C_DIM}Press Enter to close this window...${C_RESET}"
+    read -r _ || true
+}
+
+on_exit() { restore; pause_close; }
+trap on_exit EXIT
+trap 'exit 130' INT TERM HUP
+
 [ "$(id -u)" -eq 0 ] || die "run this as root: ${C_BOLD}sudo ./start.sh${C_RESET}"
 
 case "$GROUP" in
@@ -40,7 +84,16 @@ command -v python3 >/dev/null 2>&1 || {
     apt-get update -y >/dev/null 2>&1 && apt-get install -y python3 >/dev/null 2>&1 || die "could not install python3"
 }
 
+say "Saving the current network settings of ${C_BOLD}${IFACE}${C_RESET}"
+ORIG_ADDRS="$(ip -o -4 addr show dev "$IFACE" | awk '{print $4}' | tr '\n' ' ' | sed 's/ $//')"
+ORIG_ROUTES="$(ip -4 route show dev "$IFACE" | grep -v 'proto kernel' || true)"
+if command -v nmcli >/dev/null 2>&1 && nmcli -t -f DEVICE,STATE device 2>/dev/null | grep -q "^${IFACE}:connected"; then
+    NM_MANAGED=1
+fi
+ok "saved: ${ORIG_ADDRS:-no IPv4 address}"
+
 say "Interface ${C_BOLD}${IFACE}${C_RESET}: setting the DMZ address ${C_BOLD}${IP}/${PREFIX}${C_RESET}"
+NET_CHANGED=1
 ip link set "$IFACE" up
 ip addr flush dev "$IFACE"
 ip addr add "${IP}/${PREFIX}" dev "$IFACE"
@@ -52,12 +105,19 @@ ok "default via ${GW}"
 
 if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -qi '^Status: active'; then
     say "ufw is active: allowing TCP ${PORT}"
-    ufw allow "${PORT}/tcp" >/dev/null 2>&1 && ok "ufw allows ${PORT}/tcp" || warn "could not add the ufw rule"
+    if ufw status 2>/dev/null | grep -qE "^${PORT}/tcp[[:space:]]+ALLOW"; then
+        ok "ufw already allows ${PORT}/tcp"
+    elif ufw allow "${PORT}/tcp" >/dev/null 2>&1; then
+        UFW_ADDED=1; ok "ufw allows ${PORT}/tcp"
+    else
+        warn "could not add the ufw rule"
+    fi
 else
     ok "no active ufw; nothing to open locally"
 fi
 
 say "Generating the page in ${C_BOLD}${WEBROOT}${C_RESET}"
+[ -e "$WEBROOT" ] || WEBROOT_CREATED=1
 mkdir -p "$WEBROOT"
 
 cat > "${WEBROOT}/index.html" <<'HTML'
@@ -204,6 +264,11 @@ printf "  %-14s %s\n" "DMZ net"    "$DMZ_NET"
 printf "  %-14s %s\n" "URL"        "http://${IP}:${PORT}/"
 printf "${C_DIM}  Verify from host D:  nmap -Pn -p- -sV %s${C_RESET}\n" "$IP"
 printf "${C_DIM}  Host A/B (LAN %s) and host C must stay unreachable from the WAN.${C_RESET}\n" "$LAN_NET"
-printf "${C_DIM}  Ctrl+C to stop.${C_RESET}\n\n"
+python3 -m http.server "$PORT" --bind 0.0.0.0 --directory "$WEBROOT" &
+SERVER_PID=$!
+sleep 1
+kill -0 "$SERVER_PID" 2>/dev/null || { SERVER_PID=""; die "the web server did not start (is port ${PORT} already in use?)"; }
 
-exec python3 -m http.server "$PORT" --bind 0.0.0.0 --directory "$WEBROOT"
+printf "${C_BOLD}  Press Enter to stop the web server and restore the PC.${C_RESET}\n\n"
+read -r _ || true
+exit 0
