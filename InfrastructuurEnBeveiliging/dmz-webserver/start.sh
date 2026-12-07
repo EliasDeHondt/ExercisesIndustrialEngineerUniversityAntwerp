@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-GROUP="${1:-${GROUP:-3}}"
+GROUP="${1:-${GROUP:-2}}"
 IFACE="${IFACE:-}"
 PORT="${PORT:-80}"
 PREFIX=24
@@ -24,7 +24,7 @@ esac
 [ "$GROUP" -ge 1 ] && [ "$GROUP" -le 254 ] || die "group number must be between 1 and 254 (got '$GROUP')"
 
 IP="10.${GROUP}.2.100"
-GW="10.${GROUP}.2.1"
+GW="10.${GROUP}.2.2"
 DMZ_NET="10.${GROUP}.2.0/${PREFIX}"
 LAN_NET="10.${GROUP}.1.0/${PREFIX}"
 
