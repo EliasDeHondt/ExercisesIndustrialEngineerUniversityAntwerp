@@ -13,14 +13,14 @@ const bitsKleur = s => [...s].map(b => `<i>${b}</i>`).join('');
 Object.assign(TOOLS, {
     /* ---------------- IPV6 ---------------- */
     ipv6: {
-        titel: 'IPv6-adressen', icoon: '🌐', topic: 'v6adres',
+        titel: 'IPv6-adressen', icoon: 'globe', topic: 'v6adres',
         sim(el) {
             el.innerHTML = `<div class="velden">${veldRij('IPv6-adres', '<input type="text" data-in="a" value="fe80::2aa:ff:fe28:9c5a" spellcheck="false">')}${veldRij('of een MAC-adres', '<input type="text" data-in="m" value="00-AA-00-28-9C-5A" spellcheck="false">')}</div><div class="uit"></div>`;
             const teken = () => {
                 const g = Calc.v6lees($('[data-in="a"]', el).value), m = Calc.macLees($('[data-in="m"]', el).value); let h = '';
                 if (g) { const mc = (g[0] >> 8) === 0xff; const sn = Calc.solicited(g); h += `<div class="tabel-vak"><table><tbody><tr><th>Voluit</th><td class="mono">${Calc.v6lang(g)}</td></tr><tr><th>Kort</th><td class="mono"><b>${Calc.v6kort(g)}</b></td></tr><tr><th>Soort</th><td>${Calc.v6type(g)}</td></tr>${mc ? `<tr><th>MAC</th><td class="mono">${Calc.macTekst(Calc.mcMac(g))}</td></tr>` : `<tr><th>Solicited-node</th><td class="mono">${Calc.v6kort(sn)}</td></tr><tr><th>MAC daarvan</th><td class="mono">${Calc.macTekst(Calc.mcMac(sn))}</td></tr>`}</tbody></table></div>`; }
                 else h += '<div class="melding fout">Dit is geen geldig IPv6-adres. Tip: maximaal 1 keer ::</div>';
-                if (m) { const e = Calc.eui64(m), t = m.map(x => hex(x)); h += `<div class="flow"><div class="flow-stap"><b class="mono">${t.slice(0, 3).join('-')} | ${t.slice(3).join('-')}</b><span>1. knip in 2</span></div><span class="flow-pijl">→</span><div class="flow-stap"><b class="mono">${t.slice(0, 3).join('-')}-FF-FE-${t.slice(3).join('-')}</b><span>2. FFFE ertussen</span></div><span class="flow-pijl">→</span><div class="flow-stap"><b class="mono">${bin(m[0], 8)} → ${bin(m[0] ^ 2, 8)}</b><span>3. 7e bit omdraaien: ${t[0]} → ${hex(m[0] ^ 2)}</span></div><span class="flow-pijl">→</span><div class="flow-stap"><b class="mono">${Calc.v6kort([0xfe80, 0, 0, 0, ...e])}</b><span>link-local</span></div></div>`; }
+                if (m) { const e = Calc.eui64(m), t = m.map(x => hex(x)); h += `<div class="flow"><div class="flow-stap"><b class="mono">${t.slice(0, 3).join('-')} | ${t.slice(3).join('-')}</b><span>1. knip in 2</span></div><span class="flow-pijl"><x-i n=arrow-right></x-i></span><div class="flow-stap"><b class="mono">${t.slice(0, 3).join('-')}-FF-FE-${t.slice(3).join('-')}</b><span>2. FFFE ertussen</span></div><span class="flow-pijl"><x-i n=arrow-right></x-i></span><div class="flow-stap"><b class="mono">${bin(m[0], 8)} → ${bin(m[0] ^ 2, 8)}</b><span>3. 7e bit omdraaien: ${t[0]} → ${hex(m[0] ^ 2)}</span></div><span class="flow-pijl"><x-i n=arrow-right></x-i></span><div class="flow-stap"><b class="mono">${Calc.v6kort([0xfe80, 0, 0, 0, ...e])}</b><span>link-local</span></div></div>`; }
                 else h += '<div class="melding fout">Dit is geen geldig MAC-adres. Vorm: 00-AA-00-28-9C-5A</div>';
                 $('.uit', el).innerHTML = h;
             };
@@ -42,7 +42,7 @@ Object.assign(TOOLS, {
 
     /* ---------------- ROUTE ---------------- */
     route: {
-        titel: 'Welke route wint?', icoon: '🧭', topic: 'v6rest',
+        titel: 'Welke route wint?', icoon: 'signpost', topic: 'v6rest',
         tabel: (r, raak) => `<div class="tabel-vak"><table><thead><tr><th>Prefix</th><th>Next hop</th><th>Metric</th></tr></thead><tbody>${r.map((x, i) => `<tr class="${i === raak ? 'raak' : ''}"><td class="mono">${Calc.v6kort(x.p)}/${x.l}</td><td>${x.n}</td><td>${x.m}</td></tr>`).join('')}</tbody></table></div>`,
         kies: (r, d) => { let b = -1; r.forEach((x, i) => { if (Calc.inPrefix(d, x.p, x.l) && (b < 0 || x.l > r[b].l || (x.l === r[b].l && x.m < r[b].m))) b = i; }); return b; },
         maakTabel() {
@@ -57,7 +57,7 @@ Object.assign(TOOLS, {
             let t = this.maakTabel();
             const teken = () => {
                 const k = this.kies(t.r, t.d);
-                el.innerHTML = `${uitleg(`Bestemming: **${Calc.v6kort(t.d)}**`)}${this.tabel(t.r, k)}<ul class="lijst">${[...t.r].sort((a, b) => b.l - a.l || a.m - b.m).map(x => { const ok = Calc.inPrefix(t.d, x.p, x.l); return `<li>${ok ? '✅' : '❌'} <span class="mono">${Calc.v6kort(x.p)}/${x.l}</span> ${ok ? 'past' : 'past niet'}${x === t.r[k] ? ' ← <b>langste prefix wint</b>' : ''}</li>`; }).join('')}</ul><button type="button" class="knop licht">Ander voorbeeld</button>`;
+                el.innerHTML = `${uitleg(`Bestemming: **${Calc.v6kort(t.d)}**`)}${this.tabel(t.r, k)}<ul class="lijst">${[...t.r].sort((a, b) => b.l - a.l || a.m - b.m).map(x => { const ok = Calc.inPrefix(t.d, x.p, x.l); return `<li>${ok ? '<x-i n=ja></x-i>' : '<x-i n=nee></x-i>'} <span class="mono">${Calc.v6kort(x.p)}/${x.l}</span> ${ok ? 'past' : 'past niet'}${x === t.r[k] ? ' ← <b>langste prefix wint</b>' : ''}</li>`; }).join('')}</ul><button type="button" class="knop licht">Ander voorbeeld</button>`;
                 $('button', el).onclick = () => { t = this.maakTabel(); teken(); };
             }; teken();
         },
@@ -69,7 +69,7 @@ Object.assign(TOOLS, {
 
     /* ---------------- MPLS ---------------- */
     mpls: {
-        titel: 'MPLS: volg het pakket', icoon: '🏷️', topic: 'mplsarch',
+        titel: 'MPLS: volg het pakket', icoon: 'tags', topic: 'mplsarch',
         sim(el) {
             const R = ['Cabernet', 'Muscat', 'Merlot', 'Chardonnay'], ROL = ['Ingress', 'Transit', 'Penultimate', 'Egress']; let i = 0, uhp = false;
             const stap = () => {
@@ -85,7 +85,7 @@ Object.assign(TOOLS, {
             const teken = () => {
                 const s = stap()[i];
                 el.innerHTML = `${chipRij('php', [['php', 'PHP (label 3)'], ['uhp', 'UHP (label 0)']], uhp ? 'uhp' : 'php')}
-                    <div class="routers">${R.map((r, n) => `<div class="router ${n === s.op ? 'aan' : ''}"><span class="r-ico">📡</span><b>${r}</b><small>${ROL[n]}</small></div>${n < 3 ? `<span class="r-link ${[2, 3, 4][n] === i + 1 ? 'aan' : ''}">${n === 2 ? (uhp ? '0' : '3 = pop') : [500, 600][n]}</span>` : ''}`).join('')}</div>
+                    <div class="routers">${R.map((r, n) => `<div class="router ${n === s.op ? 'aan' : ''}"><span class="r-ico"><x-i n=router></x-i></span><b>${r}</b><small>${ROL[n]}</small></div>${n < 3 ? `<span class="r-link ${[2, 3, 4][n] === i + 1 ? 'aan' : ''}">${n === 2 ? (uhp ? '0' : '3 = pop') : [500, 600][n]}</span>` : ''}`).join('')}</div>
                     ${pakketRij([[`L2 ${s.et}`, 2, 'p'], ...(s.lab === null ? [] : [[`Label ${s.lab} | S=1 | TTL ${s.ttl}`, 3, 'ip']]), [`IP${s.lab === null ? ` TTL ${s.ttl}` : ''}`, 2, 'i'], ['Data', 2.5, 'i']])}
                     <div class="melding" aria-live="polite"><b>Stap ${i + 1} van 5.</b> ${fmt(s.t)}</div>
                     <div class="oef-knoppen"><button type="button" class="knop licht" data-g="-1" ${i ? '' : 'disabled'}>← Vorige</button><button type="button" class="knop" data-g="1" ${i < 4 ? '' : 'disabled'}>Volgende →</button></div>`;
@@ -112,7 +112,7 @@ Object.assign(TOOLS, {
 
     /* ---------------- DSCP ---------------- */
     dscp: {
-        titel: 'DSCP omrekenen', icoon: '🎨', topic: 'qosclass',
+        titel: 'DSCP omrekenen', icoon: 'binary', topic: 'qosclass',
         sim(el) {
             let v = 46, e = 0;
             const W = { DF: 'Default. Best effort.', EF: 'Expedited Forwarding. **Voice**. Priority queue.', VA: 'Voice Admit.', '-': 'Geen standaardnaam.' };
@@ -135,7 +135,7 @@ Object.assign(TOOLS, {
 
     /* ---------------- TOKEN BUCKET ---------------- */
     bucket: {
-        titel: 'Token bucket: policing en shaping', icoon: '🪣', topic: 'qosphb',
+        titel: 'Token bucket: policing en shaping', icoon: 'paint-bucket', topic: 'qosphb',
         sim(el) {
             const d = { r: 200, b: 5000 }, pak = [[2, 1500], [4, 1500], [6, 1500], [8, 1500], [10, 1500], [12, 1500], [40, 1000], [42, 1500], [44, 1500], [46, 1500], [48, 1500], [50, 1500]];
             const teken = () => {
@@ -170,7 +170,7 @@ Object.assign(TOOLS, {
 
     /* ---------------- WRED ---------------- */
     wred: {
-        titel: 'WRED en ECN', icoon: '📉', topic: 'qosphb',
+        titel: 'WRED en ECN', icoon: 'chart-line', topic: 'qosphb',
         sim(el) {
             let q = 30, ecn = false; const K = ['AF13', 'AF12', 'AF11', 'EF'], kl = ['w1', 'w2', 'w3', 'w4'];
             el.innerHTML = `<div class="velden">${veldRij('Pakketten in de queue', '<input type="range" min="0" max="45" value="30">')}<label class="vink"><input type="checkbox"> ECN aan</label></div><div class="uit"></div>`;
@@ -178,7 +178,7 @@ Object.assign(TOOLS, {
                 const X = x => 45 + x * 13.5, Y = p => 190 - p * 9;
                 let s = `<path d="M45 190H660M45 190V20" class="sv-as"/><path d="M${X(q)} 20V190" class="sv-nu"/><text x="${X(q)}" y="14" class="sv-t">nu: ${q}</text><path d="M${X(40)} 25V190" class="sv-as streep"/><text x="${X(40) + 4}" y="40" class="sv-k">max = 40: 100%</text><text x="4" y="${Y(10) + 4}" class="sv-k">10%</text><text x="8" y="194" class="sv-k">0%</text>`;
                 K.forEach((k, i) => { const m = Calc.WRED[k]; s += `<path d="M45 ${190 - i}H${X(m)}L${X(40)} ${Y(10)}" class="wl ${kl[i]}"/><circle cx="${X(q)}" cy="${Y(Math.min(10, Calc.wred(k, q))) - (Calc.wred(k, q) ? 0 : i)}" r="5" class="wd ${kl[i]}"/><text x="${X(m)}" y="207" class="sv-t">${m}</text>`; });
-                const a = p => p === 0 ? '✅ alles door' : p === 100 ? '❌ alles weg (tail drop)' : `${ecn ? '🚩 markeer ECN = 11' : '🎲 drop'} met kans ${getal(Math.round(p * 10) / 10)}%`;
+                const a = p => p === 0 ? '<x-i n=ja></x-i> alles door' : p === 100 ? '<x-i n=nee></x-i> alles weg (tail drop)' : `${ecn ? '<x-i n=flag></x-i> markeer ECN = 11' : '<x-i n=dices></x-i> drop'} met kans ${getal(Math.round(p * 10) / 10)}%`;
                 $('.uit', el).innerHTML = `<div class="svg-vak"><svg viewBox="0 0 700 212" role="img" aria-label="WRED-grafiek bij ${q} pakketten">${s}</svg></div><div class="tabel-vak"><table><thead><tr><th>Klasse</th><th>Min</th><th>Wat gebeurt er nu?</th></tr></thead><tbody>${K.map((k, i) => `<tr><td><i class="stip ${kl[i]}"></i><b>${k}</b></td><td>${Calc.WRED[k]}</td><td>${a(Calc.wred(k, q))}</td></tr>`).join('')}</tbody></table></div>${uitleg(ecn ? 'Met **ECN** wordt een pakket gemarkeerd in plaats van weggegooid. Boven max wordt er toch gedropt.' : 'Tussen min en max: **willekeurig** droppen. AF13 begint het eerst.')}`;
             };
             $('input[type=range]', el).oninput = e => { q = +e.target.value; teken(); }; $('input[type=checkbox]', el).onchange = e => { ecn = e.target.checked; teken(); }; teken();
@@ -194,14 +194,14 @@ Object.assign(TOOLS, {
 
     /* ---------------- SCHEDULER ---------------- */
     scheduler: {
-        titel: 'Queues leegmaken: PQ en WFQ', icoon: '🚦', topic: 'qosphb',
+        titel: 'Queues leegmaken: PQ en WFQ', icoon: 'rows-3', topic: 'qosphb',
         verdeel(v, w, max, cap = 100) { const pq = Math.min(v[0], max === null ? cap : max, cap); return [pq, ...Calc.wfq(v.slice(1), w, cap - pq)]; },
         sim(el) {
             const N = ['Voice (PQ)', 'Video', 'Data', 'Best effort'], v = [20, 50, 60, 60], w = [50, 30, 20]; let pol = true;
-            el.innerHTML = `${uitleg('Link = **100 Mbit/s**. Schuif met de vraag per queue.')}<div class="velden">${N.map((n, i) => veldRij(n + (i ? ` (gewicht ${w[i - 1]})` : ''), `<input type="range" data-v="${i}" min="0" max="120" step="5" value="${v[i]}">`)).join('')}<label class="vink"><input type="checkbox" checked> 👮 Police de priority queue op 15%</label></div><div class="uit"></div>`;
+            el.innerHTML = `${uitleg('Link = **100 Mbit/s**. Schuif met de vraag per queue.')}<div class="velden">${N.map((n, i) => veldRij(n + (i ? ` (gewicht ${w[i - 1]})` : ''), `<input type="range" data-v="${i}" min="0" max="120" step="5" value="${v[i]}">`)).join('')}<label class="vink"><input type="checkbox" checked> <x-i n=gauge></x-i> Police de priority queue op 15%</label></div><div class="uit"></div>`;
             const teken = () => {
                 const u = this.verdeel(v, w, pol ? 15 : null), honger = u.slice(1).some((x, i) => v[i + 1] > 0 && x < 1);
-                $('.uit', el).innerHTML = `<div class="stapel">${u.map((x, i) => x > 0 ? `<div class="s${i}" style="width:${x}%">${x >= 8 ? Math.round(x) : ''}</div>` : '').join('')}</div><div class="tabel-vak"><table><thead><tr><th>Queue</th><th>Vraagt</th><th>Krijgt</th></tr></thead><tbody>${N.map((n, i) => `<tr><td><i class="stip s${i}"></i>${n}</td><td>${v[i]}</td><td><b>${getal(Math.round(u[i] * 10) / 10)}</b>${u[i] < v[i] - .05 ? ' ⚠️' : ' ✅'}</td></tr>`).join('')}</tbody></table></div>${honger ? '<div class="melding fout"><b>Starvation!</b> De priority queue neemt alles. De andere queues krijgen niets.</div>' : uitleg(pol ? 'De PQ gaat **eerst**, maar krijgt max 15%. De rest wordt verdeeld volgens **gewicht**.' : 'De PQ heeft **geen limiet**. Zet voice op 100 en kijk wat er gebeurt.')}`;
+                $('.uit', el).innerHTML = `<div class="stapel">${u.map((x, i) => x > 0 ? `<div class="s${i}" style="width:${x}%">${x >= 8 ? Math.round(x) : ''}</div>` : '').join('')}</div><div class="tabel-vak"><table><thead><tr><th>Queue</th><th>Vraagt</th><th>Krijgt</th></tr></thead><tbody>${N.map((n, i) => `<tr><td><i class="stip s${i}"></i>${n}</td><td>${v[i]}</td><td><b>${getal(Math.round(u[i] * 10) / 10)}</b>${u[i] < v[i] - .05 ? ' <x-i n=triangle-alert></x-i>' : ' <x-i n=ja></x-i>'}</td></tr>`).join('')}</tbody></table></div>${honger ? '<div class="melding fout"><b>Starvation!</b> De priority queue neemt alles. De andere queues krijgen niets.</div>' : uitleg(pol ? 'De PQ gaat **eerst**, maar krijgt max 15%. De rest wordt verdeeld volgens **gewicht**.' : 'De PQ heeft **geen limiet**. Zet voice op 100 en kijk wat er gebeurt.')}`;
             };
             $$('[data-v]', el).forEach(x => { x.oninput = () => { v[+x.dataset.v] = +x.value; teken(); }; }); $('input[type=checkbox]', el).onchange = e => { pol = e.target.checked; teken(); }; teken();
         },
@@ -216,7 +216,7 @@ Object.assign(TOOLS, {
 
     /* ---------------- VOLGORDE ---------------- */
     volgorde: {
-        titel: 'Berichten in volgorde', icoon: '🔢', topic: 'ike1',
+        titel: 'Berichten in volgorde', icoon: 'list-ordered', topic: 'ike1',
         oef: [['autoriteit', 'Autoriteit'], ['certificaat', 'Certificaten'], ['secretkey', 'Sessiesleutel'], ['ike1', 'IKE phase 1'], ['ike2', 'IKE phase 2'], ['slaac', 'SLAAC'], ['dhcpv6', 'DHCPv6'], ['pmtud', 'Path MTU'], ['rsvp', 'RSVP-TE'], ['ecn', 'ECN']].map(([id, naam]) => ({ naam, maak() {
             const s = SEQS[id], t = s.stappen.map(([a, b, l]) => a === b ? `**${s.actoren[a]}**: ${l}` : `**${s.actoren[a]} → ${s.actoren[b]}**: ${l}`);
             return { vraag: `Zet in volgorde: **${s.titel}**`, volgorde: t, stappen: s.stappen.map(([a, b, l, u]) => `**${l}**. ${u}`) };

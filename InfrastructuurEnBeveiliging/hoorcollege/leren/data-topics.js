@@ -16,14 +16,14 @@ const DELEN = {
 const TOPICS = [
     /* ---------------- DAG 1 ---------------- */
     {
-        id: "cia", deel: 1, dag: 1, icoon: "🎯", titel: "Aanvallen en CIA",
+        id: "cia", deel: 1, dag: 1, icoon: "target", titel: "Aanvallen en CIA",
         kern: "Eerst weet je **welke aanval** er is. Dan kies je **welk middel** helpt.",
         blokken: [
             { type: "tabel", titel: "De 4 aanvallen", kop: ["Aanval", "Wat doet Eve?", "Raakt aan", "Soort"], rijen: [
-                ["✂️ **Onderbreking**", "Maakt iets kapot of onbruikbaar", "Beschikbaarheid", "Actief"],
-                ["👂 **Onderschepping**", "Luistert mee (kabel aftappen)", "Vertrouwelijkheid", "**Passief**"],
-                ["✏️ **Modificatie**", "Onderschept én wijzigt", "Integriteit", "Actief"],
-                ["🎭 **Vervalsing**", "Zet iets vals in het systeem", "Authenticiteit", "Actief"]
+                ["<x-i n=scissors></x-i> **Onderbreking**", "Maakt iets kapot of onbruikbaar", "Beschikbaarheid", "Actief"],
+                ["<x-i n=ear></x-i> **Onderschepping**", "Luistert mee (kabel aftappen)", "Vertrouwelijkheid", "**Passief**"],
+                ["<x-i n=pencil></x-i> **Modificatie**", "Onderschept én wijzigt", "Integriteit", "Actief"],
+                ["<x-i n=venetian-mask></x-i> **Vervalsing**", "Zet iets vals in het systeem", "Authenticiteit", "Actief"]
             ] },
             { type: "tabel", titel: "Doelen en middelen (CIA + 3)", kop: ["Doel", "Betekenis", "Middel"], rijen: [
                 ["**C**onfidentiality", "Alleen Bob kan het lezen", "Encryptie"],
@@ -41,12 +41,12 @@ const TOPICS = [
             "Vertrouwelijkheid is ook: Eve mag je **netwerkstructuur** niet kennen (verkeersanalyse).",
             "Integriteit werkt alleen als **detectie**. Het voorkomt de wijziging niet."
         ],
-        ezel: "Denk aan 4 plaatjes: ✂️ schaar = weg, 👂 oor = meeluisteren, ✏️ potlood = wijzigen, 🎭 masker = vals.",
+        ezel: "Denk aan 4 plaatjes: <x-i n=scissors></x-i> schaar = weg, <x-i n=ear></x-i> oor = meeluisteren, <x-i n=pencil></x-i> potlood = wijzigen, <x-i n=venetian-mask></x-i> masker = vals.",
         fouten: ["Passief = voorkomen. Actief = detecteren. Dit wordt vaak omgedraaid."],
         slides: [[1, 16], [1, 17], [1, 18]], cursus: "16-20"
     },
     {
-        id: "symm", deel: 1, dag: 1, icoon: "🔑", titel: "Symmetrische encryptie",
+        id: "symm", deel: 1, dag: 1, icoon: "key", titel: "Symmetrische encryptie",
         kern: "**Eén geheime sleutel K** voor vercijferen én ontcijferen. Snel, maar hoe geef je K veilig door?",
         blokken: [
             { type: "flow", titel: "Het model", stappen: [["P", "klaartekst"], ["E_{K}", "Alice vercijfert met K"], ["C", "over onveilig kanaal"], ["D_{K}", "Bob ontcijfert met zelfde K"], ["P", "klaartekst"]] },
@@ -70,7 +70,7 @@ const TOPICS = [
         slides: [[1, 25], [1, 27], [1, 29], [1, 34], [1, 36]], cursus: "21-26"
     },
     {
-        id: "modes", deel: 1, dag: 1, icoon: "🧱", titel: "Blokvercijfering: 5 modes", ster: true,
+        id: "modes", deel: 1, dag: 1, icoon: "blocks", titel: "Blokvercijfering: 5 modes", ster: true,
         kern: "Een blokcijfer doet 1 blok. Een **mode** zegt hoe je **veel blokken na elkaar** vercijfert.",
         blokken: [
             { type: "tool", id: "modes" },
@@ -96,7 +96,7 @@ const TOPICS = [
         slides: [[1, 38], [1, 39], [1, 40], [1, 41], [1, 42], [1, 44], [1, 46], [1, 49]], cursus: "26-32"
     },
     {
-        id: "des", deel: 1, dag: 1, icoon: "🗝️", titel: "DES en 3DES", licht: true,
+        id: "des", deel: 1, dag: 1, icoon: "key-round", titel: "DES en 3DES", licht: true,
         kern: "DES = 64-bit blokken, **56-bit sleutel**, **16 rondes**. Vandaag **onveilig**: sleutel te kort.",
         blokken: [
             { type: "flow", titel: "Eén DES-ronde (Feistel)", stappen: [["R_{i-1}", "32 bit"], ["Expansie E", "32 → 48 bit"], ["⊕ K_{i}", "48-bit deelsleutel"], ["8 S-boxen", "48 → 32 bit"], ["Permutatie P", "32 bit"], ["⊕ L_{i-1}", "wordt R_{i}"]] },
@@ -116,7 +116,7 @@ const TOPICS = [
         slides: [[1, 52], [1, 55], [1, 57], [1, 60], [1, 65], [1, 69], [1, 70]], cursus: "33-42"
     },
     {
-        id: "aes", deel: 1, dag: 1, icoon: "🛡️", titel: "AES", ster: true,
+        id: "aes", deel: 1, dag: 1, icoon: "shield", titel: "AES", ster: true,
         kern: "AES-128 = 128-bit blok als **4×4 bytes**, **10 rondes**, elke ronde **4 bewerkingen**.",
         blokken: [
             { type: "flow", titel: "Eén AES-ronde", stappen: [["1 SubBytes", "S-box, niet-lineair"], ["2 ShiftRows", "rij n schuift n naar links"], ["3 MixColumns", "matrix in GF(2^{8})"], ["4 AddRoundKey", "XOR met rondesleutel"]] },
@@ -139,14 +139,14 @@ const TOPICS = [
         slides: [[1, 73], [1, 76], [1, 77], [1, 79], [1, 80], [1, 81], [1, 82], [1, 84], [1, 85], [1, 87]], cursus: "43-55"
     },
     {
-        id: "asymm", deel: 1, dag: 1, icoon: "🔐", titel: "Asymmetrische encryptie", ster: true,
+        id: "asymm", deel: 1, dag: 1, icoon: "lock-keyhole", titel: "Asymmetrische encryptie", ster: true,
         kern: "**Twee sleutels** die bij elkaar horen. Wat de ene sluit, opent alleen de andere.",
         blokken: [
             { type: "tabel", titel: "Welke sleutel gebruik ik?", kop: ["Doel", "Alice gebruikt", "Bob gebruikt", "Formule"], rijen: [
-                ["🔒 **Vertrouwelijkheid**", "KU_{b} (publiek van **Bob**)", "KR_{b}", "C = E[KU_{b}, P]"],
-                ["✍️ **Handtekening**", "KR_{a} (privaat van **Alice**)", "KU_{a}", "C = E[KR_{a}, P]"],
-                ["🔒✍️ **Beide**", "eerst KR_{a}, dan KU_{b}", "eerst KR_{b}, dan KU_{a}", "C = E[KU_{b}, E[KR_{a}, P]]"],
-                ["🔒✍️ **Beide via hash**", "enkel de hash tekenen", "hash opnieuw berekenen en vergelijken", "C = E[KU_{b}, P || E[KR_{a}, H(P)]]"]
+                ["<x-i n=lock></x-i> **Vertrouwelijkheid**", "KU_{b} (publiek van **Bob**)", "KR_{b}", "C = E[KU_{b}, P]"],
+                ["<x-i n=signature></x-i> **Handtekening**", "KR_{a} (privaat van **Alice**)", "KU_{a}", "C = E[KR_{a}, P]"],
+                ["<x-i n=lock></x-i><x-i n=signature></x-i> **Beide**", "eerst KR_{a}, dan KU_{b}", "eerst KR_{b}, dan KU_{a}", "C = E[KU_{b}, E[KR_{a}, P]]"],
+                ["<x-i n=lock></x-i><x-i n=signature></x-i> **Beide via hash**", "enkel de hash tekenen", "hash opnieuw berekenen en vergelijken", "C = E[KU_{b}, P || E[KR_{a}, H(P)]]"]
             ] },
             { type: "tool", id: "sleutels" },
             { type: "tabel", titel: "Symmetrisch of asymmetrisch?", kop: ["", "Symmetrisch", "Asymmetrisch"], rijen: [
@@ -173,7 +173,7 @@ const TOPICS = [
         slides: [[1, 102], [1, 106], [1, 107], [1, 109], [1, 110], [1, 111]], cursus: "56-68"
     },
     {
-        id: "keys", deel: 1, dag: 1, icoon: "📇", titel: "Sleutels verdelen", ster: true,
+        id: "keys", deel: 1, dag: 1, icoon: "book-key", titel: "Sleutels verdelen", ster: true,
         kern: "Hoe weet je dat een publieke sleutel **echt van Alice** is? Er zijn **4 manieren**, van zwak naar sterk.",
         blokken: [
             { type: "tabel", titel: "4 manieren voor publieke sleutels", kop: ["Manier", "Hoe", "Plus", "Min"], rijen: [
@@ -200,7 +200,7 @@ const TOPICS = [
         slides: [[1, 101], [1, 114], [1, 115], [1, 117], [1, 118], [1, 119], [1, 120], [1, 121], [1, 122]], cursus: "69-74"
     },
     {
-        id: "dh", deel: 1, dag: 1, icoon: "🤝", titel: "Diffie-Hellman", ster: true,
+        id: "dh", deel: 1, dag: 1, icoon: "handshake", titel: "Diffie-Hellman", ster: true,
         kern: "Alice en Bob berekenen **elk apart dezelfde sleutel**. De sleutel zelf gaat **nooit** over het net.",
         blokken: [
             { type: "seq", id: "dh" },
@@ -221,7 +221,7 @@ const TOPICS = [
 
     /* ---------------- DAG 2 ---------------- */
     {
-        id: "mac", deel: 1, dag: 2, icoon: "🏷️", titel: "MAC en hashfuncties", ster: true,
+        id: "mac", deel: 1, dag: 2, icoon: "stamp", titel: "MAC en hashfuncties", ster: true,
         kern: "Een MAC of hash is een **kleine vingerafdruk** van het bericht. Zo zie je of er iets veranderd is.",
         blokken: [
             { type: "tabel", titel: "MAC of hash?", kop: ["", "MAC", "Hash"], rijen: [
@@ -231,10 +231,10 @@ const TOPICS = [
                 ["Bewijst afzender?", "ja, alleen A en B hebben K", "nee, iedereen kan h berekenen"]
             ] },
             { type: "tabel", titel: "4 toepassingen van hashing", kop: ["Nr", "Wat stuur je?", "Vertrouwelijk", "Authenticatie", "Handtekening"], rijen: [
-                ["**1**", "E_{K}[ M || H(M) ]", "✅", "✅", "❌"],
-                ["**2**", "M || E_{K}[ H(M) ] (= MAC)", "❌", "✅", "❌"],
-                ["**3**", "M || E_{KRa}[ H(M) ]", "❌", "✅", "✅"],
-                ["**4**", "E_{K}[ M || E_{KRa}[ H(M) ] ]", "✅", "✅", "✅"]
+                ["**1**", "E_{K}[ M || H(M) ]", "<x-i n=ja></x-i>", "<x-i n=ja></x-i>", "<x-i n=nee></x-i>"],
+                ["**2**", "M || E_{K}[ H(M) ] (= MAC)", "<x-i n=nee></x-i>", "<x-i n=ja></x-i>", "<x-i n=nee></x-i>"],
+                ["**3**", "M || E_{KRa}[ H(M) ]", "<x-i n=nee></x-i>", "<x-i n=ja></x-i>", "<x-i n=ja></x-i>"],
+                ["**4**", "E_{K}[ M || E_{KRa}[ H(M) ] ]", "<x-i n=ja></x-i>", "<x-i n=ja></x-i>", "<x-i n=ja></x-i>"]
             ] }
         ],
         punten: [
@@ -251,7 +251,7 @@ const TOPICS = [
         slides: [[1, 130], [1, 133], [1, 136], [1, 137], [1, 138], [1, 139], [1, 141]], cursus: "76-80"
     },
     {
-        id: "sha", deel: 1, dag: 2, icoon: "🌀", titel: "SHA-1 en SHA-2 (SHA-512)",
+        id: "sha", deel: 1, dag: 2, icoon: "fingerprint", titel: "SHA-1 en SHA-2 (SHA-512)",
         kern: "Knip het bericht in blokken. Elk blok gaat door een **compressiefunctie** die de vorige hash meeneemt.",
         blokken: [
             { type: "flow", titel: "Algemene structuur", stappen: [["IV", "startwaarde"], ["f", "+ blok Y_{0}"], ["CV_{1}", "tussenhash"], ["f", "+ blok Y_{1}"], ["…", ""], ["Hash", "laatste CV"]] },
@@ -282,7 +282,7 @@ const TOPICS = [
         slides: [[1, 142], [1, 145], [1, 146], [1, 147], [1, 148], [1, 155], [1, 156], [1, 157], [1, 159]], cursus: "81-92"
     },
     {
-        id: "hmac", deel: 1, dag: 2, icoon: "🧂", titel: "HMAC", ster: true,
+        id: "hmac", deel: 1, dag: 2, icoon: "file-key", titel: "HMAC", ster: true,
         kern: "HMAC = een gewone hash, maar met een **geheime sleutel erin**. Twee keer hashen.",
         blokken: [
             { type: "flow", titel: "Binnenste hash", stappen: [["K^{+}", "sleutel, opgevuld met nullen tot b bits"], ["⊕ ipad", "geeft S_{i}"], ["S_{i} || M", "voor het bericht plakken"], ["Hash", "geeft h (n bits)"]] },
@@ -303,7 +303,7 @@ const TOPICS = [
         slides: [[1, 161], [1, 162], [1, 163], [1, 164]], cursus: "93-94"
     },
     {
-        id: "ipsec", deel: 1, dag: 2, icoon: "🚇", titel: "IPsec: SA, transport en tunnel", ster: true,
+        id: "ipsec", deel: 1, dag: 2, icoon: "train-front-tunnel", titel: "IPsec: SA, transport en tunnel", ster: true,
         kern: "IPsec beveiligt IP zelf. **AH** = authenticatie, **ESP** = vertrouwelijkheid, **IKE** = sleutels.",
         blokken: [
             { type: "tabel", titel: "Transport of tunnel?", kop: ["", "Transport mode", "Tunnel mode"], rijen: [
@@ -331,7 +331,7 @@ const TOPICS = [
         slides: [[1, 168], [1, 170], [1, 171], [1, 172], [1, 173], [1, 174], [1, 175]], cursus: "95-99"
     },
     {
-        id: "ah", deel: 1, dag: 2, icoon: "🧾", titel: "AH en anti-replay", ster: true,
+        id: "ah", deel: 1, dag: 2, icoon: "file-badge", titel: "AH en anti-replay", ster: true,
         kern: "AH bewijst dat **data én header** echt en ongewijzigd zijn. AH **vercijfert niets**.",
         blokken: [
             { type: "pakket", titel: "AH-inkapseling", rijen: [
@@ -362,7 +362,7 @@ const TOPICS = [
         slides: [[1, 177], [1, 178], [1, 179], [1, 181]], cursus: "100-102"
     },
     {
-        id: "esp", deel: 1, dag: 2, icoon: "📦", titel: "ESP en SA-combinaties", ster: true,
+        id: "esp", deel: 1, dag: 2, icoon: "package", titel: "ESP en SA-combinaties", ster: true,
         kern: "ESP **verpakt en vercijfert** de inhoud. Authenticatie kan erbij, maar **niet voor de buitenste IP-header**.",
         blokken: [
             { type: "pakket", titel: "ESP-inkapseling", rijen: [
@@ -370,10 +370,10 @@ const TOPICS = [
                 { naam: "Tunnel", velden: [["Nieuwe IP", 2, "nip"], ["ESP hdr", 1.5, "esp"], ["IP", 1.3, "enc"], ["TCP", 1.3, "enc"], ["Data", 2, "enc"], ["ESP trlr", 1.4, "enc"], ["ESP auth", 1.4, "au"]], dek: [["vercijferd", 2, 6, "encb"], ["geauthenticeerd", 1, 6, "auth"]] }
             ] },
             { type: "tabel", titel: "AH of ESP?", kop: ["", "AH (51)", "ESP (50)"], rijen: [
-                ["Vertrouwelijkheid", "❌", "✅"],
-                ["Authenticatie data", "✅", "✅ optioneel"],
-                ["Authenticatie buitenste IP-header", "✅", "❌"],
-                ["Anti-replay", "✅", "✅"]
+                ["Vertrouwelijkheid", "<x-i n=nee></x-i>", "<x-i n=ja></x-i>"],
+                ["Authenticatie data", "<x-i n=ja></x-i>", "<x-i n=ja></x-i> optioneel"],
+                ["Authenticatie buitenste IP-header", "<x-i n=ja></x-i>", "<x-i n=nee></x-i>"],
+                ["Anti-replay", "<x-i n=ja></x-i>", "<x-i n=ja></x-i>"]
             ] },
             { type: "tabel", titel: "SA's combineren", kop: ["Manier", "Wat", "Voorbeeld"], rijen: [
                 ["**Transport adjacency**", "2 protocollen, beide in transport mode", "ESP (zonder auth) binnen in een AH-SA"],
@@ -395,7 +395,7 @@ const TOPICS = [
         slides: [[1, 183], [1, 184], [1, 185], [1, 186]], cursus: "103-105"
     },
     {
-        id: "ike1", deel: 1, dag: 2, icoon: "1️⃣", titel: "IKE phase 1", ster: true,
+        id: "ike1", deel: 1, dag: 2, icoon: "messages-square", titel: "IKE phase 1", ster: true,
         kern: "Phase 1 maakt een **veilig kanaal** (IKE-SA) tussen de 2 nodes. In **6 berichten** (main mode).",
         blokken: [
             { type: "seq", id: "ike1" },
@@ -417,7 +417,7 @@ const TOPICS = [
         slides: [[1, 190], [1, 192], [1, 193], [1, 195], [1, 196], [1, 197], [1, 198], [1, 200], [1, 201]], cursus: "106-112"
     },
     {
-        id: "ike2", deel: 1, dag: 2, icoon: "2️⃣", titel: "IKE phase 2 en PFS", ster: true,
+        id: "ike2", deel: 1, dag: 2, icoon: "key-square", titel: "IKE phase 2 en PFS", ster: true,
         kern: "Phase 2 maakt de **echte IPsec-SA's** voor je data. **Quick mode**, 3 berichten, binnen het veilige kanaal.",
         blokken: [
             { type: "seq", id: "ike2" },
@@ -449,7 +449,7 @@ const TOPICS = [
 
     /* ---------------- DAG 3 ---------------- */
     {
-        id: "v6waarom", deel: 2, dag: 3, icoon: "🌍", titel: "Waarom IPv6?", ster: true,
+        id: "v6waarom", deel: 2, dag: 3, icoon: "globe", titel: "Waarom IPv6?", ster: true,
         kern: "IPv4-adressen zijn **op** en routingtabellen zijn **te groot**. IPv6 lost beide op met **128 bits**.",
         blokken: [
             { type: "tabel", titel: "IPv4 naast IPv6", kop: ["", "IPv4", "IPv6"], rijen: [
@@ -480,7 +480,7 @@ const TOPICS = [
         slides: [[2, 11], [2, 20], [2, 21], [2, 24], [2, 25], [2, 27], [2, 31]], cursus: "116-127"
     },
     {
-        id: "v6header", deel: 2, dag: 3, icoon: "📄", titel: "IPv6-header en extension headers", ster: true,
+        id: "v6header", deel: 2, dag: 3, icoon: "file-text", titel: "IPv6-header en extension headers", ster: true,
         kern: "De basisheader is **vast en simpel**. Al het extra zit in **extension headers** erachter.",
         blokken: [
             { type: "pakket", titel: "IPv6-basisheader (40 bytes)", rijen: [
@@ -514,7 +514,7 @@ const TOPICS = [
         slides: [[2, 15], [2, 34], [2, 35], [2, 36], [2, 37], [2, 38], [2, 39], [2, 40]], cursus: "120, 128-133"
     },
     {
-        id: "v6adres", deel: 2, dag: 3, icoon: "🏠", titel: "IPv6-adressen en EUI-64", ster: true,
+        id: "v6adres", deel: 2, dag: 3, icoon: "house", titel: "IPv6-adressen en EUI-64", ster: true,
         kern: "8 groepen van 16 bit. Eerste helft = **netwerk**, tweede helft = **interface**.",
         blokken: [
             { type: "tabel", titel: "Herken het adres aan het begin", kop: ["Begint met", "Soort", "Bereik", "Lijkt op IPv4"], rijen: [
@@ -548,7 +548,7 @@ const TOPICS = [
         slides: [[2, 43], [2, 45], [2, 47], [2, 50], [2, 51], [2, 53], [2, 55], [2, 56], [2, 58]], cursus: "134-142"
     },
     {
-        id: "v6mc", deel: 2, dag: 3, icoon: "📣", titel: "Multicast, anycast, solicited-node", ster: true,
+        id: "v6mc", deel: 2, dag: 3, icoon: "megaphone", titel: "Multicast, anycast, solicited-node", ster: true,
         kern: "**Unicast** = 1 ontvanger. **Multicast** = de hele groep. **Anycast** = de **dichtstbijzijnde** van de groep.",
         blokken: [
             { type: "tabel", titel: "Bekende multicastgroepen", kop: ["Adres", "Wie luistert?"], rijen: [
@@ -572,7 +572,7 @@ const TOPICS = [
         slides: [[2, 60], [2, 61], [2, 63], [2, 64], [2, 67], [2, 71], [2, 72], [2, 76]], cursus: "143-149"
     },
     {
-        id: "nd", deel: 2, dag: 3, icoon: "🔎", titel: "Neighbor en Router Discovery", ster: true,
+        id: "nd", deel: 2, dag: 3, icoon: "radar", titel: "Neighbor en Router Discovery", ster: true,
         kern: "Buren en routers vinden met **ICMPv6** en multicast. Dit vervangt ARP.",
         blokken: [
             { type: "tabel", titel: "De 5 berichten", kop: ["Type", "Bericht", "Betekent", "Naar"], rijen: [
@@ -598,7 +598,7 @@ const TOPICS = [
         slides: [[2, 64], [2, 80], [2, 81], [2, 82], [2, 84], [2, 85], [2, 86]], cursus: "150-157"
     },
     {
-        id: "auto", deel: 2, dag: 3, icoon: "⚙️", titel: "Autoconfiguratie en DHCPv6", ster: true,
+        id: "auto", deel: 2, dag: 3, icoon: "settings", titel: "Autoconfiguratie en DHCPv6", ster: true,
         kern: "Een host maakt **zelf** zijn adres: prefix van de router + eigen interface-ID. Soms helpt DHCPv6.",
         blokken: [
             { type: "seq", id: "slaac" },
@@ -625,7 +625,7 @@ const TOPICS = [
         slides: [[2, 88], [2, 89], [2, 90], [2, 91], [2, 92], [2, 93], [2, 94], [2, 97], [2, 98]], cursus: "158-162"
     },
     {
-        id: "v6rest", deel: 2, dag: 3, icoon: "🧭", titel: "Path MTU, DNS, MLD, routing, overgang",
+        id: "v6rest", deel: 2, dag: 3, icoon: "signpost", titel: "Path MTU, DNS, MLD, routing, overgang",
         kern: "Vijf korte stukjes die samen het IPv6-verhaal afmaken.",
         blokken: [
             { type: "seq", id: "pmtud" },
@@ -648,7 +648,7 @@ const TOPICS = [
         slides: [[2, 100], [2, 101], [2, 103], [2, 104], [2, 106], [2, 108], [2, 109], [2, 112]], cursus: "163-166"
     },
     {
-        id: "mplswaarom", deel: 3, dag: 3, icoon: "🍇", titel: "MPLS: waarom en troeven", ster: true,
+        id: "mplswaarom", deel: 3, dag: 3, icoon: "milestone", titel: "MPLS: waarom en troeven", ster: true,
         kern: "MPLS combineert **vaste paden** (zoals ATM) met de **flexibiliteit van IP**.",
         blokken: [
             { type: "tabel", titel: "Connection-less of connection-oriented?", kop: ["", "CL (IP)", "CO (ATM, MPLS)"], rijen: [
@@ -681,7 +681,7 @@ const TOPICS = [
 
     /* ---------------- DAG 4 ---------------- */
     {
-        id: "mplsarch", deel: 3, dag: 4, icoon: "🏷️", titel: "MPLS: labels en forwarding", ster: true,
+        id: "mplsarch", deel: 3, dag: 4, icoon: "tags", titel: "MPLS: labels en forwarding", ster: true,
         kern: "Aan de rand krijgt een pakket een **label**. Binnenin kijken routers **alleen naar dat label**.",
         blokken: [
             { type: "tool", id: "mpls" },
@@ -711,7 +711,7 @@ const TOPICS = [
         slides: [[3, 23], [3, 24], [3, 29], [3, 32], [3, 34], [3, 36], [3, 38], [3, 39], [3, 40], [3, 42], [3, 44], [3, 45]], cursus: "175-186"
     },
     {
-        id: "mplsroute", deel: 3, dag: 4, icoon: "🛤️", titel: "MPLS: route kiezen en RSVP", ster: true,
+        id: "mplsroute", deel: 3, dag: 4, icoon: "route", titel: "MPLS: route kiezen en RSVP", ster: true,
         kern: "Hoe komt een LSP tot stand? **Path** gaat heen (vraagt), **Resv** komt terug (reserveert + label).",
         blokken: [
             { type: "seq", id: "rsvp" },
@@ -741,7 +741,7 @@ const TOPICS = [
         slides: [[3, 48], [3, 50], [3, 51], [3, 53], [3, 56], [3, 57], [3, 59], [3, 60], [3, 63], [3, 64], [3, 65], [3, 66], [3, 67]], cursus: "187-196"
     },
     {
-        id: "qosclass", deel: 4, dag: 4, icoon: "🚦", titel: "QoS: classificeren en DSCP", ster: true,
+        id: "qosclass", deel: 4, dag: 4, icoon: "traffic-cone", titel: "QoS: classificeren en DSCP", ster: true,
         kern: "Een netwerk heeft weinig plaats. Dus geef elk pakket een **merkteken**, zodat routers weten wat voorrang heeft.",
         blokken: [
             { type: "tabel", titel: "Waar zit het merkteken?", kop: ["Laag", "Naam", "Bits", "Klassen"], rijen: [
@@ -770,7 +770,7 @@ const TOPICS = [
         slides: [[4, 5], [4, 6], [4, 7], [4, 8], [4, 9], [4, 10], [4, 11], [4, 12]], cursus: "197-202"
     },
     {
-        id: "qosphb", deel: 4, dag: 4, icoon: "🪣", titel: "PHB: policing, shaping, WRED, ECN, queues", ster: true,
+        id: "qosphb", deel: 4, dag: 4, icoon: "paint-bucket", titel: "PHB: policing, shaping, WRED, ECN, queues", ster: true,
         kern: "Op elke uitgang: **ingrijpen** (policing), **afvlakken** (shaping), **op tijd droppen** (WRED) en **slim leegmaken** (scheduling).",
         blokken: [
             { type: "flow", titel: "De ketting in de router", stappen: [["Classificatie", "welke klasse?"], ["Policing / Shaping", "token bucket"], ["Buffer acceptance", "tail drop, RED, WRED, ECN"], ["Queueing", "4 tot 12 queues"], ["Scheduling", "PQ, WRR / WFQ"], ["TX-ring", "L1-buffer"]] },
@@ -798,7 +798,7 @@ const TOPICS = [
         slides: [[4, 14], [4, 15], [4, 16], [4, 17], [4, 18], [4, 21], [4, 22], [4, 23], [4, 25], [4, 26], [4, 27], [4, 28]], cursus: "203-211"
     },
     {
-        id: "qosbest", deel: 4, dag: 4, icoon: "📊", titel: "QoS best practices", licht: true,
+        id: "qosbest", deel: 4, dag: 4, icoon: "list-checks", titel: "QoS best practices", licht: true,
         kern: "Kies **4, 8 of 12 klassen**. Hoe meer klassen, hoe fijner je kan regelen.",
         blokken: [
             { type: "tabel", titel: "4-klassenmodel", kop: ["Klasse", "DSCP", "Bandbreedte"], rijen: [

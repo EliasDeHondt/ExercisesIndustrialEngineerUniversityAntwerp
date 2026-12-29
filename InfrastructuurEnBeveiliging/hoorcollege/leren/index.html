@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <!--Author EliasDH Team-->
-<html lang="nl" data-theme="creme">
+<html lang="nl" data-theme="light">
     <head>
         <title>Leren: Infrastructuur en Beveiliging</title>
         <meta charset="utf-8">
         <meta name="robots" content="noindex, nofollow">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="theme-color" content="#0f54ae">
+        <meta name="theme-color" content="#4f94f0">
         <link rel="icon" href="assets/media/favicon.ico">
         <link rel="stylesheet" href="styles.css">
     </head>
@@ -22,7 +22,7 @@
                 </a>
                 <div class="zij-scroll">
                     <nav id="menu" aria-label="Menu"></nav>
-                    <label class="zoek"><span class="verborgen">Zoek in de leerstof</span><input type="search" id="zoek" placeholder="Zoek, bv. nonce"></label>
+                    <label class="zoek"><span class="verborgen">Zoek in de leerstof</span><x-i n=search></x-i><input type="search" id="zoek" placeholder="Zoek, bv. nonce"></label>
                     <nav id="onderwerpen" aria-label="Onderwerpen"></nav>
                 </div>
             </aside>
@@ -30,22 +30,22 @@
             <div class="hoofd">
                 <header class="kop">
                     <button class="icoon menu-knop" id="menuKnop" type="button" aria-label="Menu" aria-expanded="false">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                        <x-i n=menu></x-i>
                     </button>
                     <span class="kop-titel" id="titel"></span>
-                    <button class="knop licht" id="leesKnop" type="button">🔊 <span>Voorlezen</span></button>
-                    <button class="knop licht" id="instKnop" type="button">Aa <span>Lezen instellen</span></button>
+                    <button class="knop licht" id="leesKnop" type="button"><x-i n=volume-2></x-i> <span>Voorlezen</span></button>
+                    <button class="knop licht" id="instKnop" type="button"><x-i n=a-large-small></x-i> <span>Lezen instellen</span></button>
                 </header>
                 <main id="inhoud" tabindex="-1"></main>
             </div>
         </div>
 
         <div class="lees-balk" id="leesBalk" hidden>
-            <button class="knop" type="button" data-l="pauze">⏸ Pauze</button>
-            <button class="knop licht" type="button" data-l="terug" aria-label="Vorig stuk">⏮</button>
-            <button class="knop licht" type="button" data-l="verder" aria-label="Volgend stuk">⏭</button>
+            <button class="knop" type="button" data-l="pauze"><x-i n=pause></x-i> Pauze</button>
+            <button class="knop licht" type="button" data-l="terug" aria-label="Vorig stuk"><x-i n=skip-back></x-i></button>
+            <button class="knop licht" type="button" data-l="verder" aria-label="Volgend stuk"><x-i n=skip-forward></x-i></button>
             <label>Snelheid <input type="range" id="leesSnel" min="0.6" max="1.6" step="0.1"></label>
-            <button class="knop licht" type="button" data-l="stop">✕ Stop</button>
+            <button class="knop licht" type="button" data-l="stop"><x-i n=x></x-i> Stop</button>
         </div>
         <div class="liniaal" id="liniaal" hidden></div>
 
@@ -58,10 +58,13 @@
 
         <noscript>Zet JavaScript aan om deze pagina te gebruiken.</noscript>
         <script src="util.js"></script>
+        <script src="iconen.js"></script>
         <script src="calc.js"></script>
         <script src="data-topics.js"></script>
         <script src="data-cards.js"></script>
         <script src="data-exam.js"></script>
+        <script src="data-videos.js"></script>
+        <script src="data-stem.js"></script>
         <script src="oefen.js"></script>
         <script src="tools.js"></script>
         <script src="tools-net.js"></script>

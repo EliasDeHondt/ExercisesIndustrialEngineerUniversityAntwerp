@@ -38,7 +38,7 @@ const Opslag = {
     laad() {
         let d = {};
         try { d = JSON.parse(localStorage.getItem(this.sleutel)) || {}; } catch (e) { d = {}; }
-        this.data = Object.assign({ klaar: {}, taken: {}, kaart: {}, quiz: {}, oef: {}, inst: {}, datum: '', tijd: '13:30', examen: null, punten: {} }, d);
+        this.data = Object.assign({ klaar: {}, taken: {}, kaart: {}, gezien: {}, quiz: {}, oef: {}, inst: {}, datum: '', tijd: '13:30', examen: null, punten: {} }, d);
         return this.data;
     },
     bewaar() {

@@ -142,7 +142,7 @@ const KAARTEN = [
 
 /* Meerkeuze: [onderwerp, vraag, [juist, fout, fout, (fout)], uitleg]. Het eerste antwoord is juist. */
 const QUIZ = [
-    ["cia", "Eve tapt een kabel af en leest mee. Welke aanval is dit?", ["Onderschepping", "Modificatie", "Vervalsing", "Onderbreking"], "Meelezen = 👂 onderschepping. Passief. Raakt vertrouwelijkheid."],
+    ["cia", "Eve tapt een kabel af en leest mee. Welke aanval is dit?", ["Onderschepping", "Modificatie", "Vervalsing", "Onderbreking"], "Meelezen = <x-i n=ear></x-i> onderschepping. Passief. Raakt vertrouwelijkheid."],
     ["cia", "Een DoS-aanval raakt vooral aan...", ["Beschikbaarheid", "Integriteit", "Vertrouwelijkheid", "Authenticiteit"], "De dienst werkt niet meer. Dat is de A van CIA."],
     ["symm", "Wat moet geheim blijven bij symmetrische encryptie?", ["Alleen de sleutel", "Alleen het algoritme", "Sleutel en algoritme"], "Het algoritme mag iedereen kennen. De veiligheid zit in de sleutel."],
     ["symm", "Je maakt de sleutel 1 bit langer. Hoeveel meer werk heeft brute force?", ["2 keer zoveel", "1% meer", "10 keer zoveel"], "Elke extra bit verdubbelt het aantal sleutels."],

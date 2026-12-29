@@ -55,7 +55,7 @@ function modeSvg(m) {
 const TOOLS = {
     /* ---------------- MODES ---------------- */
     modes: {
-        titel: 'Blokvercijfering: 5 modes', icoon: '🧱', topic: 'modes',
+        titel: 'Blokvercijfering: 5 modes', icoon: 'blocks', topic: 'modes',
         sim(el) {
             let m = 'ECB', tekst = 'GOALGOALGOALBIER', fout = false;
             const teken = () => {
@@ -66,15 +66,15 @@ const TOOLS = {
                 $('.uit', el).innerHTML = `<div class="formule">${fmt(M.f)}</div>${modeSvg(m)}${uitleg(M.uit)}
                     <div class="tabel-vak"><table class="blokken"><tbody>
                         <tr><th>P</th>${P.map(p => `<td>${esc(Calc.naarTekst(p))}</td>`).join('')}</tr>
-                        <tr><th>C (hex)</th>${K.map((c, i) => `<td class="${fout && i === f ? 'k-rood' : dubbel[i] ? 'k-geel' : ''}">${hex(c, 8)}${fout && i === f ? '<br>⚡ 1 bit fout' : ''}</td>`).join('')}</tr>
+                        <tr><th>C (hex)</th>${K.map((c, i) => `<td class="${fout && i === f ? 'k-rood' : dubbel[i] ? 'k-geel' : ''}">${hex(c, 8)}${fout && i === f ? '<br><x-i n=zap></x-i> 1 bit fout' : ''}</td>`).join('')}</tr>
                         <tr><th>Bob leest</th>${D.map((d, i) => `<td class="${d !== P[i] ? 'k-rood' : 'k-groen'}">${esc(Calc.naarTekst(d))}</td>`).join('')}</tr>
                     </tbody></table></div>${dubbel.some(Boolean) && !fout ? '<p class="klein">Geel = gelijke blokken. Eve ziet het patroon.</p>' : ''}`;
                 $$('[data-mode]', el).forEach(b => { const a = b.dataset.mode === m; b.classList.toggle('aan', a); b.setAttribute('aria-pressed', a); });
             };
             el.innerHTML = `${chipRij('mode', Object.keys(MODES), m)}
-                <div class="velden">${veldRij('Tekst (4 letters = 1 blok)', `<input type="text" maxlength="24" value="${tekst}">`)}<label class="vink"><input type="checkbox"> <span>⚡ Maak 1 bit fout in C<sub>2</sub></span></label></div>
+                <div class="velden">${veldRij('Tekst (4 letters = 1 blok)', `<input type="text" maxlength="24" value="${tekst}">`)}<label class="vink"><input type="checkbox"> <span><x-i n=zap></x-i> Maak 1 bit fout in C<sub>2</sub></span></label></div>
                 <div class="uit"></div>
-                <details class="uitklap"><summary>🐧 Waarom is ECB slecht? Bekijk de foto</summary><div class="fotos"><figure><canvas width="96" height="96"></canvas><figcaption>Origineel</figcaption></figure><figure><canvas width="96" height="96"></canvas><figcaption>ECB</figcaption></figure><figure><canvas width="96" height="96"></canvas><figcaption>CBC</figcaption></figure></div></details>
+                <details class="uitklap"><summary><x-i n=image></x-i> Waarom is ECB slecht? Bekijk de foto</summary><div class="fotos"><figure><canvas width="96" height="96"></canvas><figcaption>Origineel</figcaption></figure><figure><canvas width="96" height="96"></canvas><figcaption>ECB</figcaption></figure><figure><canvas width="96" height="96"></canvas><figcaption>CBC</figcaption></figure></div></details>
                 <p class="klein">Dit is een klein speelgoed-cijfer van 32 bit. De modes werken precies zoals in het echt.</p>`;
             $$('[data-mode]', el).forEach(b => { b.onclick = () => { m = b.dataset.mode; teken(); }; });
             $('input[type=text]', el).oninput = e => { tekst = e.target.value; teken(); };
@@ -115,7 +115,7 @@ const TOOLS = {
 
     /* ---------------- S-BOX ---------------- */
     sbox: {
-        titel: 'S-box van DES', icoon: '🎲', topic: 'des',
+        titel: 'S-box van DES', icoon: 'grid-3x3', topic: 'des',
         tabel(v) {
             const s = v === null ? null : Calc.sbox1(v);
             return `<div class="tabel-vak"><table class="sbox"><thead><tr><th></th>${Calc.S1[0].map((_, i) => `<th class="${s && i === s.kol ? 'raak' : ''}">${i}</th>`).join('')}</tr></thead><tbody>${Calc.S1.map((r, y) => `<tr><th class="${s && y === s.rij ? 'raak' : ''}">${y}</th>${r.map((c, x) => `<td class="${s && y === s.rij && x === s.kol ? 'raak' : s && (y === s.rij || x === s.kol) ? 'lijn' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -144,14 +144,14 @@ const TOOLS = {
 
     /* ---------------- AES ---------------- */
     aes: {
-        titel: 'AES stap voor stap', icoon: '🔷', topic: 'aes',
+        titel: 'AES stap voor stap', icoon: 'shield', topic: 'aes',
         raster: (st, voor, k = '') => `<div class="state ${k}">${[0, 1, 2, 3].map(r => [0, 1, 2, 3].map(c => { const i = 4 * c + r; return `<span class="${voor && voor[i] !== st[i] ? 'anders' : ''}">${hex(st[i])}</span>`; }).join('')).join('')}</div>`,
         sim(el) {
             const lees = t => { const h = t.replace(/[^0-9a-f]/gi, ''); return h.length === 32 ? h.match(/../g).map(x => parseInt(x, 16)) : null; };
             let pt = '3243f6a8885a308d313198a2e0370734', key = '2b7e151628aed2a6abf7158809cf4f3c', i = 0, flip = false;
             const T = { Start: 'De 16 bytes van het blok. Kolom per kolom ingevuld.', SubBytes: 'Elke byte wordt vervangen via de **S-box**. Eerste hexcijfer = rij, tweede = kolom.', ShiftRows: 'Rij 0 blijft. Rij 1 schuift **1** naar links, rij 2 schuift **2**, rij 3 schuift **3**.', MixColumns: 'Elke **kolom** wordt gemengd met de matrix 02 03 01 01. Zo verspreidt 1 byte zich over 4.', AddRoundKey: 'XOR met de **rondesleutel**.' };
             el.innerHTML = `<div class="velden">${veldRij('Klaartekst (32 hex)', `<input type="text" data-in="pt" value="${pt}" maxlength="47" spellcheck="false">`)}${veldRij('Sleutel (32 hex)', `<input type="text" data-in="key" value="${key}" maxlength="47" spellcheck="false">`)}</div>
-                <label class="vink"><input type="checkbox" data-flip> 🔀 Toon diffusie: wijzig 1 bit van de klaartekst</label>
+                <label class="vink"><input type="checkbox" data-flip> <x-i n=shuffle></x-i> Toon diffusie: wijzig 1 bit van de klaartekst</label>
                 <div class="uit"></div><input type="range" min="0" max="40" value="0" aria-label="Stap"><div class="oef-knoppen"><button type="button" class="knop licht" data-g="-1">← Vorige</button><button type="button" class="knop" data-g="1">Volgende →</button></div>`;
             const teken = () => {
                 const a = lees(pt), k = lees(key), uit = $('.uit', el);
@@ -197,17 +197,17 @@ const TOOLS = {
 
     /* ---------------- SLEUTELS ---------------- */
     sleutels: {
-        titel: 'Welke sleutel gebruik je?', icoon: '🗝️', topic: 'asymm',
+        titel: 'Welke sleutel gebruik je?', icoon: 'key-round', topic: 'asymm',
         sim(el) {
             const d = { geheim: true, teken: true, hash: true, hybride: false };
             const teken = () => {
                 const st = [['P', 'bericht van Alice']]; let c = 'P';
                 if (d.teken) { if (d.hash) { st.push(['H(P)', 'maak de hash'], ['E[KR_{a}, H(P)]', 'teken met **private sleutel Alice**'], ['P || ...', 'plak aan het bericht']); c = 'P || E[KR_{a}, H(P)]'; } else { st.push(['E[KR_{a}, P]', 'teken met **private sleutel Alice**']); c = 'E[KR_{a}, P]'; } }
                 if (d.geheim) { if (d.hybride) { st.push(['E_{Ks}[...]', 'vercijfer **snel** met sessiesleutel'], ['E[KU_{b}, K_{s}]', 'stuur K_{s} mee met **publieke sleutel Bob**']); c = `E_{Ks}[ ${c} ] || E[ KU_{b}, K_{s} ]`; } else { st.push(['E[KU_{b}, ...]', 'vercijfer met **publieke sleutel Bob**']); c = `E[ KU_{b}, ${c} ]`; } }
-                $('.uit', el).innerHTML = `<div class="flow">${st.map(s => `<div class="flow-stap"><b>${fmt(s[0])}</b><span>${fmt(s[1])}</span></div>`).join('<span class="flow-pijl">→</span>')}</div><div class="formule">C = ${fmt(c)}</div>
-                    <div class="lichtjes"><span class="${d.geheim ? 'ok' : 'nok'}">${d.geheim ? '✓' : '✗'} Vertrouwelijk</span><span class="${d.teken ? 'ok' : 'nok'}">${d.teken ? '✓' : '✗'} Authenticatie</span><span class="${d.teken ? 'ok' : 'nok'}">${d.teken ? '✓' : '✗'} Handtekening</span><span class="${!(d.geheim && !d.hybride) && !(d.teken && !d.hash) ? 'ok' : 'nok'}">${!(d.geheim && !d.hybride) && !(d.teken && !d.hash) ? '✓ Snel' : '✗ Traag bij veel data'}</span></div>`;
+                $('.uit', el).innerHTML = `<div class="flow">${st.map(s => `<div class="flow-stap"><b>${fmt(s[0])}</b><span>${fmt(s[1])}</span></div>`).join('<span class="flow-pijl"><x-i n=arrow-right></x-i></span>')}</div><div class="formule">C = ${fmt(c)}</div>
+                    <div class="lichtjes"><span class="${d.geheim ? 'ok' : 'nok'}">${d.geheim ? '<x-i n=check></x-i>' : '<x-i n=x></x-i>'} Vertrouwelijk</span><span class="${d.teken ? 'ok' : 'nok'}">${d.teken ? '<x-i n=check></x-i>' : '<x-i n=x></x-i>'} Authenticatie</span><span class="${d.teken ? 'ok' : 'nok'}">${d.teken ? '<x-i n=check></x-i>' : '<x-i n=x></x-i>'} Handtekening</span><span class="${!(d.geheim && !d.hybride) && !(d.teken && !d.hash) ? 'ok' : 'nok'}">${!(d.geheim && !d.hybride) && !(d.teken && !d.hash) ? '<x-i n=check></x-i> Snel' : '<x-i n=x></x-i> Traag bij veel data'}</span></div>`;
             };
-            el.innerHTML = `${uitleg('Alice stuurt iets naar Bob. **Wat wil ze?** Vink aan.')}<div class="vinkjes">${[['geheim', '🔒 Geheim'], ['teken', '✍️ Handtekening'], ['hash', '#️⃣ Enkel de hash tekenen'], ['hybride', '⚡ Hybride (sessiesleutel)']].map(([k, t]) => `<label class="vink"><input type="checkbox" data-k="${k}" ${d[k] ? 'checked' : ''}> ${t}</label>`).join('')}</div><div class="uit"></div>`;
+            el.innerHTML = `${uitleg('Alice stuurt iets naar Bob. **Wat wil ze?** Vink aan.')}<div class="vinkjes">${[['geheim', '<x-i n=lock></x-i> Geheim'], ['teken', '<x-i n=signature></x-i> Handtekening'], ['hash', '<x-i n=hash></x-i> Enkel de hash tekenen'], ['hybride', '<x-i n=zap></x-i> Hybride (sessiesleutel)']].map(([k, t]) => `<label class="vink"><input type="checkbox" data-k="${k}" ${d[k] ? 'checked' : ''}> ${t}</label>`).join('')}</div><div class="uit"></div>`;
             $$('[data-k]', el).forEach(x => { x.onchange = () => { d[x.dataset.k] = x.checked; teken(); }; }); teken();
         },
         oef: [{ naam: 'Kies de sleutel', maak() {
@@ -227,25 +227,25 @@ const TOOLS = {
         } }, { naam: 'Wat garandeert dit?', maak() {
             const V = [['E[ KU_{b}, P ]', [0]], ['E[ KR_{a}, P ]', [1, 2]], ['E[ KU_{b}, E[ KR_{a}, P ] ]', [0, 1, 2]], ['P || E[ KR_{a}, H(P) ]', [1, 2]], ['E_{K}[ M || H(M) ]', [0, 1]], ['M || E_{K}[ H(M) ]', [1]], ['E_{K}[ M || E_{KRa}[ H(M) ] ]', [0, 1, 2]], ['M || C_{K}(M)', [1]], ['E_{K2}[ M ] || C_{K1}( E_{K2}[ M ] )', [0, 1]]];
             const [f, j] = pick(V);
-            return { vraag: `Wat biedt deze formule?\n**${f}**`, multi: ['🔒 Vertrouwelijk', '🪪 Authenticatie', '✍️ Digitale handtekening'], juist: j, stappen: [`Vertrouwelijk? ${j.includes(0) ? '**Ja**: heel het bericht is vercijferd met een sleutel die Eve niet heeft.' : '**Nee**: het bericht is leesbaar, of iedereen heeft de sleutel (KU_{a}).'}`, `Authenticatie? ${j.includes(1) ? '**Ja**: enkel iemand met de juiste geheime sleutel kon dit maken.' : '**Nee**: iedereen heeft KU_{b} en kan dit maken.'}`, `Handtekening? ${j.includes(2) ? '**Ja**: er is een private sleutel KR_{a} gebruikt.' : '**Nee**: er is geen KR_{a} gebruikt. Met een gedeelde sleutel kan Bob het ook zelf gemaakt hebben.'}`] };
+            return { vraag: `Wat biedt deze formule?\n**${f}**`, multi: ['<x-i n=lock></x-i> Vertrouwelijk', '<x-i n=badge-check></x-i> Authenticatie', '<x-i n=signature></x-i> Digitale handtekening'], juist: j, stappen: [`Vertrouwelijk? ${j.includes(0) ? '**Ja**: heel het bericht is vercijferd met een sleutel die Eve niet heeft.' : '**Nee**: het bericht is leesbaar, of iedereen heeft de sleutel (KU_{a}).'}`, `Authenticatie? ${j.includes(1) ? '**Ja**: enkel iemand met de juiste geheime sleutel kon dit maken.' : '**Nee**: iedereen heeft KU_{b} en kan dit maken.'}`, `Handtekening? ${j.includes(2) ? '**Ja**: er is een private sleutel KR_{a} gebruikt.' : '**Nee**: er is geen KR_{a} gebruikt. Met een gedeelde sleutel kan Bob het ook zelf gemaakt hebben.'}`] };
         } }]
     },
 
     /* ---------------- DIFFIE-HELLMAN ---------------- */
     dh: {
-        titel: 'Diffie-Hellman rekenen', icoon: '🤝', topic: 'dh',
+        titel: 'Diffie-Hellman rekenen', icoon: 'handshake', topic: 'dh',
         groepen: [[23, 5], [11, 2], [13, 2], [17, 3], [19, 2], [29, 2], [31, 3]],
         sim(el) {
             const d = { g: 0, a: 6, b: 15, eve: false, e: 9 };
             const teken = () => {
                 const [q, al] = this.groepen[d.g], p = Calc.modpow, ya = p(al, d.a, q), yb = p(al, d.b, q), ye = p(al, d.e, q), ka = p(d.eve ? ye : yb, d.a, q), kb = p(d.eve ? ye : ya, d.b, q);
                 $('.uit', el).innerHTML = `<div class="dh ${d.eve ? 'met-eve' : ''}">
-                    <div class="dh-vak a"><h4>👩 Alice</h4><p>🔒 X_A = <b>${d.a}</b></p><p>Y_A = ${al}<sup>${d.a}</sup> mod ${q} = <b>${ya}</b></p><p class="k">K = ${d.eve ? ye : yb}<sup>${d.a}</sup> mod ${q} = <b>${ka}</b></p></div>
-                    <div class="dh-mid">${d.eve ? `<div class="dh-vak e"><h4>😈 Eve</h4><p>🔒 X_E = <b>${d.e}</b></p><p>Y_E = <b>${ye}</b></p><p>K met Alice = <b>${p(ya, d.e, q)}</b></p><p>K met Bob = <b>${p(yb, d.e, q)}</b></p></div>` : `<div class="dh-net"><span>Y_A = ${ya} →</span><span>← Y_B = ${yb}</span><small>Op het net zie je enkel q, α, Y_A en Y_B</small></div>`}</div>
-                    <div class="dh-vak b"><h4>👨 Bob</h4><p>🔒 X_B = <b>${d.b}</b></p><p>Y_B = ${al}<sup>${d.b}</sup> mod ${q} = <b>${yb}</b></p><p class="k">K = ${d.eve ? ye : ya}<sup>${d.b}</sup> mod ${q} = <b>${kb}</b></p></div></div>
+                    <div class="dh-vak a"><h4><x-i n=user-round></x-i> Alice</h4><p><x-i n=lock></x-i> X_A = <b>${d.a}</b></p><p>Y_A = ${al}<sup>${d.a}</sup> mod ${q} = <b>${ya}</b></p><p class="k">K = ${d.eve ? ye : yb}<sup>${d.a}</sup> mod ${q} = <b>${ka}</b></p></div>
+                    <div class="dh-mid">${d.eve ? `<div class="dh-vak e"><h4><x-i n=hat-glasses></x-i> Eve</h4><p><x-i n=lock></x-i> X_E = <b>${d.e}</b></p><p>Y_E = <b>${ye}</b></p><p>K met Alice = <b>${p(ya, d.e, q)}</b></p><p>K met Bob = <b>${p(yb, d.e, q)}</b></p></div>` : `<div class="dh-net"><span>Y_A = ${ya} →</span><span>← Y_B = ${yb}</span><small>Op het net zie je enkel q, α, Y_A en Y_B</small></div>`}</div>
+                    <div class="dh-vak b"><h4><x-i n=user-round></x-i> Bob</h4><p><x-i n=lock></x-i> X_B = <b>${d.b}</b></p><p>Y_B = ${al}<sup>${d.b}</sup> mod ${q} = <b>${yb}</b></p><p class="k">K = ${d.eve ? ye : ya}<sup>${d.b}</sup> mod ${q} = <b>${kb}</b></p></div></div>
                     ${uitleg(d.eve ? 'Eve zit ertussen. Alice en Bob denken dat ze met elkaar praten. Maar elk heeft een sleutel **met Eve**. Oplossing: **authenticatie**.' : `Beide kanten krijgen **K = ${ka}**. De sleutel ging nooit over het net.`)}`.replace(/([XY])_([ABE])/g, '$1<sub>$2</sub>');
             };
-            el.innerHTML = `<div class="velden">${veldRij('Groep', `<select>${this.groepen.map(([q, a], i) => `<option value="${i}">q = ${q}, α = ${a}</option>`).join('')}</select>`)}${veldRij('X_{A} (geheim)', `<input type="number" data-x="a" min="1" max="40" value="6">`)}${veldRij('X_{B} (geheim)', `<input type="number" data-x="b" min="1" max="40" value="15">`)}<label class="vink"><input type="checkbox"> 😈 Zet Eve ertussen</label></div><div class="uit"></div>`;
+            el.innerHTML = `<div class="velden">${veldRij('Groep', `<select>${this.groepen.map(([q, a], i) => `<option value="${i}">q = ${q}, α = ${a}</option>`).join('')}</select>`)}${veldRij('X_{A} (geheim)', `<input type="number" data-x="a" min="1" max="40" value="6">`)}${veldRij('X_{B} (geheim)', `<input type="number" data-x="b" min="1" max="40" value="15">`)}<label class="vink"><input type="checkbox"> <x-i n=hat-glasses></x-i> Zet Eve ertussen</label></div><div class="uit"></div>`;
             $('select', el).onchange = e => { d.g = +e.target.value; teken(); };
             $$('[data-x]', el).forEach(x => { x.oninput = () => { d[x.dataset.x] = Math.max(1, Math.min(40, parseInt(x.value, 10) || 1)); teken(); }; });
             $('input[type=checkbox]', el).onchange = e => { d.eve = e.target.checked; teken(); }; teken();
@@ -262,7 +262,7 @@ const TOOLS = {
 
     /* ---------------- HASH ---------------- */
     hash: {
-        titel: 'Hash, lawine-effect en HMAC', icoon: '#️⃣', topic: 'sha',
+        titel: 'Hash, lawine-effect en HMAC', icoon: 'hash', topic: 'sha',
         sim(el) {
             const d = { alg: 'SHA-1', a: 'Betaal 10 euro', b: 'Betaal 90 euro', k: 'sleutel' };
             const teken = () => {
@@ -271,7 +271,7 @@ const TOOLS = {
                 const m = Calc.hmac(d.alg, Calc.bytes(d.k), Calc.bytes(d.a)), kort = b => { const s = Calc.hexs(b); return s.length > 40 ? s.slice(0, 32) + '…' : s; };
                 $('.uit', el).innerHTML = `<div class="tabel-vak"><table><tbody><tr><th>Hash 1</th><td class="mono">${Calc.hexs(x)}</td></tr><tr><th>Hash 2</th><td class="mono">${Calc.hexs(y)}</td></tr></tbody></table></div>
                     <p class="groot-getal"><b>${n}</b> van ${h.uit} bits anders (${Math.round(100 * n / h.uit)}%)</p><div class="lawine" aria-hidden="true">${vak.join('')}</div>${uitleg(n ? 'Eén teken anders → ongeveer de **helft** van de bits anders. Dat is het lawine-effect.' : 'Zelfde tekst geeft **altijd** dezelfde hash.')}
-                    <details class="uitklap"><summary>🔐 Bekijk HMAC met deze tekst</summary><div class="velden">${veldRij('Sleutel K', `<input type="text" data-in="k" value="${esc(d.k)}">`)}</div>
+                    <details class="uitklap"><summary><x-i n=lock-keyhole></x-i> Bekijk HMAC met deze tekst</summary><div class="velden">${veldRij('Sleutel K', `<input type="text" data-in="k" value="${esc(d.k)}">`)}</div>
                     <ol class="mono-lijst"><li>K<sup>+</sup> = K + nullen tot ${h.blok * 8} bit: <span class="mono" data-u="kplus"></span></li><li>S<sub>i</sub> = K<sup>+</sup> ⊕ 3636…: <span class="mono" data-u="si"></span></li><li>Binnen = H(S<sub>i</sub> || M): <span class="mono" data-u="binnen"></span></li><li>S<sub>o</sub> = K<sup>+</sup> ⊕ 5C5C…: <span class="mono" data-u="so"></span></li><li><b>HMAC</b> = H(S<sub>o</sub> || binnen): <span class="mono" data-u="uit"></span></li></ol></details>`;
                 const vulH = r => $$('[data-u]', el).forEach(s => { s.textContent = kort(r[s.dataset.u]); }); vulH(m);
                 $('[data-in="k"]', el).oninput = e => { d.k = e.target.value; vulH(Calc.hmac(d.alg, Calc.bytes(d.k), Calc.bytes(d.a))); };
@@ -293,7 +293,7 @@ const TOOLS = {
 
     /* ---------------- IPSEC-PAKKET ---------------- */
     pakket: {
-        titel: 'AH en ESP pakket bouwen', icoon: '📦', topic: 'esp',
+        titel: 'AH en ESP pakket bouwen', icoon: 'package', topic: 'esp',
         data: {
             'AH transport': { v: [['IP', 2, 'ip'], ['AH', 1.4, 'ah'], ['TCP', 1.6, 'p'], ['Data', 3, 'p']], enc: [], au: [0, 1, 2, 3], u: 'De originele IP-header blijft vooraan. AH komt er net achter. De mutable velden (TTL, ToS...) tellen als 0.' },
             'AH tunnel': { v: [['Nieuwe IP', 2, 'nip'], ['AH', 1.4, 'ah'], ['IP', 2, 'ip'], ['TCP', 1.6, 'p'], ['Data', 3, 'p']], enc: [], au: [0, 1, 2, 3, 4], u: 'Heel het oude pakket zit binnenin. AH dekt alles, ook de nieuwe IP-header (behalve mutable velden).' },
@@ -303,7 +303,7 @@ const TOOLS = {
         sim(el) {
             const d = { p: 'ESP', m: 'tunnel' };
             const teken = () => {
-                const x = this.data[`${d.p} ${d.m}`], dek = []; if (x.enc.length) dek.push(['🔒 vercijferd', x.enc[0], x.enc[x.enc.length - 1] + 1, 'encb']); dek.push(['🪪 geauthenticeerd', x.au[0], x.au[x.au.length - 1] + 1, 'auth']);
+                const x = this.data[`${d.p} ${d.m}`], dek = []; if (x.enc.length) dek.push(['<x-i n=lock></x-i> vercijferd', x.enc[0], x.enc[x.enc.length - 1] + 1, 'encb']); dek.push(['<x-i n=badge-check></x-i> geauthenticeerd', x.au[0], x.au[x.au.length - 1] + 1, 'auth']);
                 el.innerHTML = `${chipRij('p', ['AH', 'ESP'], d.p)}${chipRij('m', [['transport', 'Transport (host ↔ host)'], ['tunnel', 'Tunnel (met gateway)']], d.m)}<p class="klein">Voor IPsec</p>${pakketRij([['IP', 2, 'ip'], ['TCP', 1.6, 'p'], ['Data', 3, 'p']])}<p class="klein">Met ${d.p} in ${d.m} mode</p>${pakketRij(x.v, dek)}${uitleg(x.u)}`;
                 $$('[data-p]', el).forEach(b => { b.onclick = () => { d.p = b.dataset.p; teken(); }; }); $$('[data-m]', el).forEach(b => { b.onclick = () => { d.m = b.dataset.m; teken(); }; });
             }; teken();
@@ -313,7 +313,7 @@ const TOOLS = {
             return { vraag: `Bouw een pakket met **${k} mode**. Van links naar rechts.`, volgorde: x.v.map(v => v[0]), stappen: [x.v.map(v => v[0]).join(' → '), x.u] };
         } }, { naam: 'Wat is beschermd?', maak() {
             const k = pick(Object.keys(TOOLS.pakket.data)), x = TOOLS.pakket.data[k], e = x.enc.length > 0 && Math.random() < .5, j = e ? x.enc : x.au;
-            return { vraag: `**${k} mode**. Welke delen zijn **${e ? 'vercijferd 🔒' : 'geauthenticeerd 🪪'}**?`, extra: pakketRij(x.v.map(([t, b]) => [t, b, 'p'])), multi: x.v.map(v => v[0]), juist: j, stappen: [`Antwoord: **${j.map(i => x.v[i][0]).join(', ')}**`, x.u] };
+            return { vraag: `**${k} mode**. Welke delen zijn **${e ? 'vercijferd <x-i n=lock></x-i>' : 'geauthenticeerd <x-i n=badge-check></x-i>'}**?`, extra: pakketRij(x.v.map(([t, b]) => [t, b, 'p'])), multi: x.v.map(v => v[0]), juist: j, stappen: [`Antwoord: **${j.map(i => x.v[i][0]).join(', ')}**`, x.u] };
         } }, { naam: 'Welk protocol, welke mode?', maak() {
             const V = [['2 laptops in hetzelfde LAN willen hun data geheim houden.', 'ESP transport', 'Geheim → ESP. 2 hosts → transport.'], ['2 bedrijfssites met elk een firewall. Alles moet geheim over internet.', 'ESP tunnel', 'Geheim → ESP. Gateways → tunnel.'], ['2 servers. Data mag leesbaar zijn, maar de hele IP-header moet gecontroleerd worden.', 'AH transport', 'Header controleren → AH. 2 hosts → transport.'], ['2 routers controleren of alles echt is. Geheim hoeft niet, buitenste header moet ook gecontroleerd.', 'AH tunnel', 'Buitenste header → AH. Gateways → tunnel.'], ['Een thuiswerker verbindt met de VPN-gateway van het bedrijf. Alles geheim.', 'ESP tunnel', 'Minstens 1 gateway → tunnel. Geheim → ESP.'], ['Eve mag de private IP-adressen binnen het bedrijf niet zien.', 'ESP tunnel', 'De originele IP-header moet vercijferd zijn.']], v = pick(V), l = Object.keys(TOOLS.pakket.data);
             return { vraag: v[0], keuze: l, vast: true, juist: l.indexOf(v[1]), stappen: [v[2], `Antwoord: **${v[1]}**`] };
@@ -322,23 +322,23 @@ const TOOLS = {
 
     /* ---------------- ANTI-REPLAY ---------------- */
     replay: {
-        titel: 'Anti-replay venster', icoon: '🪟', topic: 'ah',
+        titel: 'Anti-replay venster', icoon: 'history', topic: 'ah',
         sim(el) {
             const W = 8; let N, gezien, log;
             const reset = () => { N = 12; gezien = new Set([6, 7, 9, 10, 12]); log = 'Venster met W = 8 (in het echt 64). Klik op een nummer om een pakket te sturen.'; };
             const teken = () => {
                 const a = Math.max(1, N - W - 3); let cel = '';
-                for (let i = a; i <= N + 6; i++) { const w = i > N - W && i <= N; cel += `<button type="button" class="cel ${w ? 'in' : i <= N - W ? 'links' : 'rechts'} ${gezien.has(i) ? 'gezien' : ''}" data-s="${i}" aria-label="pakket ${i}">${i}${gezien.has(i) ? '<small>✓</small>' : ''}</button>`; }
+                for (let i = a; i <= N + 6; i++) { const w = i > N - W && i <= N; cel += `<button type="button" class="cel ${w ? 'in' : i <= N - W ? 'links' : 'rechts'} ${gezien.has(i) ? 'gezien' : ''}" data-s="${i}" aria-label="pakket ${i}">${i}${gezien.has(i) ? '<small><x-i n=check></x-i></small>' : ''}</button>`; }
                 el.innerHTML = `<label class="vink"><input type="checkbox" ${el._fout ? 'checked' : ''}> Volgend pakket heeft een foute HMAC</label><div class="venster">${cel}</div><div class="resultaat"><span>N = <b>${N}</b></span><span>Venster = <b>[${N - W + 1}, ${N}]</b></span></div><div class="melding" aria-live="polite">${fmt(log)}</div><button type="button" class="knop licht" data-r>Opnieuw</button>`;
                 $('input', el).onchange = e => { el._fout = e.target.checked; };
                 $('[data-r]', el).onclick = () => { reset(); teken(); };
                 $$('[data-s]', el).forEach(b => { b.onclick = () => {
                     const s = +b.dataset.s, r = Calc.replay(N, W, gezien, s);
-                    if (r === 'links') log = `❌ **${s}** ligt links van het venster → **drop**.`;
-                    else if (r === 'dubbel') log = `❌ **${s}** was al gezien → **replay! drop**.`;
-                    else if (el._fout) log = `❌ **${s}** heeft een foute HMAC → **drop**. Het venster blijft staan. Zo kan Eve het niet opschuiven.`;
-                    else if (r === 'schuif') { N = s; gezien.add(s); log = `➡️ **${s}** ligt rechts → HMAC juist → **aanvaard** en venster **schuift op** tot N = ${s}.`; }
-                    else { gezien.add(s); log = `✅ **${s}** ligt binnen en is nieuw → HMAC juist → **aanvaard** en gemarkeerd.`; }
+                    if (r === 'links') log = `<x-i n=nee></x-i> **${s}** ligt links van het venster → **drop**.`;
+                    else if (r === 'dubbel') log = `<x-i n=nee></x-i> **${s}** was al gezien → **replay! drop**.`;
+                    else if (el._fout) log = `<x-i n=nee></x-i> **${s}** heeft een foute HMAC → **drop**. Het venster blijft staan. Zo kan Eve het niet opschuiven.`;
+                    else if (r === 'schuif') { N = s; gezien.add(s); log = `<x-i n=arrow-right></x-i> **${s}** ligt rechts → HMAC juist → **aanvaard** en venster **schuift op** tot N = ${s}.`; }
+                    else { gezien.add(s); log = `<x-i n=ja></x-i> **${s}** ligt binnen en is nieuw → HMAC juist → **aanvaard** en gemarkeerd.`; }
                     teken();
                 }; });
             }; reset(); teken();

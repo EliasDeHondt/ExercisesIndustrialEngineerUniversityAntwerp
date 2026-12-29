@@ -23,7 +23,7 @@ function oefenBlok(el, toolId, soorten) {
         const s = stand();
         el.innerHTML = `
             <div class="oef-kop">
-                <span class="oef-titel">✏️ Oefening</span>
+                <span class="oef-titel"><x-i n=pencil></x-i> Oefening</span>
                 <span class="oef-stand" title="Goed / gemaakt">${s.goed} / ${s.totaal} goed</span>
             </div>
             ${soorten.length > 1 ? `<div class="chips" role="group" aria-label="Soort oefening">${soorten.map((x, i) => `<button type="button" class="chip ${i === soort ? 'aan' : ''}" data-soort="${i}" aria-pressed="${i === soort}">${fmt(x.naam)}</button>`).join('')}</div>` : ''}
@@ -75,7 +75,7 @@ function oefenBlok(el, toolId, soorten) {
     };
 
     const stappen = goed => {
-        const kop = goed === null ? '' : goed ? `<div class="melding goed"><b>✓ ${pick(['Juist!', 'Goed zo!', 'Klopt!', 'Perfect!'])}</b></div>` : '<div class="melding fout"><b>✗ Nog niet juist.</b> Kijk naar de stappen.</div>';
+        const kop = goed === null ? '' : goed ? `<div class="melding goed"><b><x-i n=check></x-i> ${pick(['Juist!', 'Goed zo!', 'Klopt!', 'Perfect!'])}</b></div>` : '<div class="melding fout"><b><x-i n=x></x-i> Nog niet juist.</b> Kijk naar de stappen.</div>';
         $('.oef-uit', el).innerHTML = kop + `<div class="stappen"><b>Stap voor stap</b><ol>${v.stappen.map(s => `<li>${fmt(s)}</li>`).join('')}</ol></div>`;
     };
 
