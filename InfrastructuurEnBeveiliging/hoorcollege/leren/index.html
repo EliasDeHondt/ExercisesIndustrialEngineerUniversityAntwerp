@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--Author EliasDH Team-->
+<html lang="nl" data-theme="creme">
+    <head>
+        <title>Leren: Infrastructuur en Beveiliging</title>
+        <meta charset="utf-8">
+        <meta name="robots" content="noindex, nofollow">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="theme-color" content="#0f54ae">
+        <link rel="icon" href="assets/media/favicon.ico">
+        <link rel="stylesheet" href="styles.css">
+    </head>
+    <body>
+        <a class="spring" href="#inhoud">Naar de inhoud</a>
+        <div class="app" id="app">
+            <div class="waas" id="waas"></div>
+
+            <aside class="zij" id="zij">
+                <a class="merk" href="#/">
+                    <img src="assets/media/logo.png" alt="">
+                    <span>Leren IEB</span>
+                </a>
+                <div class="zij-scroll">
+                    <nav id="menu" aria-label="Menu"></nav>
+                    <label class="zoek"><span class="verborgen">Zoek in de leerstof</span><input type="search" id="zoek" placeholder="Zoek, bv. nonce"></label>
+                    <nav id="onderwerpen" aria-label="Onderwerpen"></nav>
+                </div>
+            </aside>
+
+            <div class="hoofd">
+                <header class="kop">
+                    <button class="icoon menu-knop" id="menuKnop" type="button" aria-label="Menu" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                    </button>
+                    <span class="kop-titel" id="titel"></span>
+                    <button class="knop licht" id="leesKnop" type="button">🔊 <span>Voorlezen</span></button>
+                    <button class="knop licht" id="instKnop" type="button">Aa <span>Lezen instellen</span></button>
+                </header>
+                <main id="inhoud" tabindex="-1"></main>
+            </div>
+        </div>
+
+        <div class="lees-balk" id="leesBalk" hidden>
+            <button class="knop" type="button" data-l="pauze">⏸ Pauze</button>
+            <button class="knop licht" type="button" data-l="terug" aria-label="Vorig stuk">⏮</button>
+            <button class="knop licht" type="button" data-l="verder" aria-label="Volgend stuk">⏭</button>
+            <label>Snelheid <input type="range" id="leesSnel" min="0.6" max="1.6" step="0.1"></label>
+            <button class="knop licht" type="button" data-l="stop">✕ Stop</button>
+        </div>
+        <div class="liniaal" id="liniaal" hidden></div>
+
+        <dialog id="inst" aria-labelledby="instTitel">
+            <h2 id="instTitel">Lezen instellen</h2>
+            <div id="instBody"></div>
+            <button class="knop" type="button" id="instDicht">Klaar</button>
+        </dialog>
+        <dialog id="foto" class="foto" aria-label="Slide"></dialog>
+
+        <noscript>Zet JavaScript aan om deze pagina te gebruiken.</noscript>
+        <script src="util.js"></script>
+        <script src="calc.js"></script>
+        <script src="data-topics.js"></script>
+        <script src="data-cards.js"></script>
+        <script src="data-exam.js"></script>
+        <script src="oefen.js"></script>
+        <script src="tools.js"></script>
+        <script src="tools-net.js"></script>
+        <script src="lezer.js"></script>
+        <script src="app.js"></script>
+    </body>
+</html>
